@@ -26,16 +26,28 @@
 - 2026-12-25 依據最新 `webapp-kit` 範本建立 `.webapp-kit` 與 `docs/WEBAPP-RULES.md` 快照。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 尚未提交 Git、尚未推送 GitHub、尚未登記 `webApps`（等候使用者試玩確認並說「發布」）。
+- **本機 Local 清單（`@catalog`）**：待補登（本次嘗試登記時 `@catalog` 鎖由並行發布佇列佔用逾時，待佇列清空後執行 `node tools/catalog.mjs --add nine-mens-morris "九子直棋"`）。
+- **GitHub 公開目錄（`webApps`）**：待同步（須待 `peterkuo/nine-mens-morris` 建倉與 Pages 上線後執行 `node ..\webapp-kit\tools\publish-app.mjs nine-mens-morris --sync`）。
 
 ## 本機預覽、測試、建置及發布指令
 - 區網預覽（執行中）：`http://192.168.1.25:4205`（`node tools/preview.mjs 4205 --lan 192.168.1.25`）
 - 測試：`node --test tools/verify.mjs tests/audit-differential.mjs tests/audit-invariants.mjs tests/audit-tactics.mjs tests/audit-p2p.mjs`
 - 突變：`node tools/audit-mutation.mjs`
 - 校準：`node tools/calibrate-levels.mjs`
+- **待冷卻後一鍵續跑遠端建倉與發布**：
+  ```powershell
+  cd C:\projects\webApp\nine-mens-morris
+  gh repo create peterkuo/nine-mens-morris --public --source=. --remote=origin --push --description "Nine Men's Morris — calm, minimal offline board game with 6-level 24-bit Bitboard AI, move evaluation, classic study library, endgame setup, and P2P online rooms" --homepage "https://peterkuo.github.io/nine-mens-morris/"
+  gh api -X POST repos/peterkuo/nine-mens-morris/pages -f source[branch]=main -f source[path]=/
+  cd C:\projects\webApp\webapp-kit
+  node tools/catalog.mjs --add nine-mens-morris "九子直棋"
+  node tools/publish-app.mjs nine-mens-morris --sync
+  ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 尚未初始化 Git（遵守指示，等使用者試玩後下達「發布」再處理）。
+- **本機 Git**：已初始化 `main` 分支並提交 `v001`（首筆提交 `9079fdb`，工作區乾淨）。
+- **遠端 GitHub 儲存庫**：尚未建立（受 GitHub 帳號層級 `createRepository` 短期建倉頻率限制暫時受阻：`You have created too many repositories, too quickly. Please try again later.`）。
+- **預定正式網址**：`https://peterkuo.github.io/nine-mens-morris/`（Pages 來源：`main` 根目錄 `/`）。
 
 ## 已測項目與結果、實機待測項目
 - **6 道品質驗收**：全數 PASS（詳見 `AUDIT_REPORT.md`）：
