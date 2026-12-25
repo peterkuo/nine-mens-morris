@@ -60,3 +60,9 @@
 ## 已知限制與下一步
 - 尚無 `origin` 遠端（`remote_pending`），本機已完成 `v002` 提交；待遠端建倉並推送 `main` 後由協調者同步 `webApps` 公開清單。
 - 非中英文語系（`ja`–`th`）仍有 v001 既有英文 fallback 條目，可於後續專輪補翻。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/nine-mens-morris](https://github.com/peterkuo/nine-mens-morris)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/nine-mens-morris/](https://peterkuo.github.io/nine-mens-morris/)（`main` / `/` 已啟用）
+- **交付版本**：`v002`（程式提交 `30e28eb55bfe1504de1b17f367d684215013893c`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
