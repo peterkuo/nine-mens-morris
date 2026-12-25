@@ -1,64 +1,62 @@
 # 專案交接（Nine Men's Morris｜九子直棋）
 
 ## 目標與使用情境
-- 建立獨立靜態二人對戰棋類 Web App `nine-mens-morris`（九子直棋），完全對齊 `xiangqi` 介面與 `TWO-PLAYER-GAME-SPEC.md` 棋類實作憲法 10 項核對清單，純 JS 24-bit Bitboard 引擎即達人類天花板（單一輕量版，MIT）。
+- 獨立靜態二人對戰棋類 Web App `nine-mens-morris`（九子直棋），完全對齊 `xiangqi` 介面與 `TWO-PLAYER-GAME-SPEC.md` 棋類實作憲法 10 項核對清單，純 JS 24-bit Bitboard 引擎即達人類天花板（單一輕量版，MIT）。
+- **目前版本**：`v002`（前版 `v001` 已封存至 `history/v001.html`，來源 commit `e9e497aa4b3d024e3dec77ee6294570bdfecb825`）。
 
 ## 使用者已確認的偏好、專案例外及原因
-- **規則變體全收進 `☰ 模式`（與 `↺ 新一局`）**：
-  - 剩 3 子飛子：預設開啟，支援關閉（無飛子變體）。
-  - 無吃子和局門檻：預設 50 半步（50 plies），支援切換 50 完整回合（100 plies）。
-- **版號**：首次本機預覽直接採 `v001`（不標 Beta）。
+- **規則變體全收進 `☰ 模式`（與 `↺ 新一局`）**：剩 3 子飛子（預設開／可關）、無吃子和局門檻（預設 50 半步／可切換 100 半步）。
 - **無任何憲法省略項目**：10 項清單 100% 完整交付。
+- **本輪（2026-12-25 R2 升級與打磨）**：依 `webapp-kit` `d6540e5` 完成四層知識庫、防禦性前端、Design Tokens、WCAG AA／`≥44×44px` 觸控區、`prefers-reduced-motion`、OG Meta、R053 分享、封存 `v001`、`tools/smoke.mjs` 與 GitHub Actions CI（`.github/workflows/verify.yml`）。
 
 ## 檔案分工、資料保存、版本與快取機制
-- `engine.js`：24-bit Bitboard 規則引擎（24 交叉點、16 三連線、三階段、成三吃子保護與全員成三特例、困斃／不足 3 子／三次重複／50 或 100 半步和局、NMM-FEN 與文字棋譜匯出／貼上匯入、D4／Auto16 對稱轉換）。
-- `ai.js`：迭代加深 PVS + 64-bit Zobrist 置換表 + 殺手／歷史／吃子排序 + 分層評估（`evalTier` 0/1/2）+ `opponentLevel` 預期勝率模型。
-- `classics.js`：8 局經典開局、雙三陷阱、風車雙成三（Windmill）、困斃絕殺、三子飛子、無飛子變體與成三保護題庫。
-- `pvp.js`：零伺服器 PeerJS WebRTC P2P 4 碼開房、最多 8 人觀戰、規則同步與 `createProtocolGuard` 序號／重放防護。
-- `app.js` / `index.html` / `style.css` / `locales.js` / `qr.js`：完整 UI、18 語系、SVG 24 點棋盤與手邊待放子盤、#ioDialog 貼上匯入與 QR `<svg>`。
-- `localStorage` 鍵前綴 `nmm:`，相容 `tools/history.mjs` 歷史封存隔離。
+- `engine.js`：24-bit Bitboard 規則引擎（NMM-FEN、文字棋譜匯出／貼上匯入、D4／Auto16 對稱）。
+- `ai.js`：迭代加深 PVS + 64-bit Zobrist 置換表 + `evalTier`（0/1/2）+ `opponentLevel` 勝率模型。
+- `classics.js`：8 局經典開局、雙三陷阱、風車雙成三、困斃、飛子與成三保護題庫。
+- `pvp.js`：零伺服器 PeerJS WebRTC P2P 4 碼開房、最多 8 人觀戰、`createProtocolGuard` 重放防護。
+- `app.js` / `index.html` / `style.css` / `locales.js` / `qr.js`：UI、18 語系（R2 新增條目與 `copiedToast` 已全 18 語系補齊）、SVG 24 點棋盤（支援鍵盤 `tabindex`/`Enter`/`Space`）、`#ioDialog` 頂端 R053 原生分享卡、`#errorEscape` 全域錯誤逃生列。
+- `localStorage` 鍵前綴 `nmm:`，含 `schemaVersion: 1` 安全 `try/catch` 包裝；讀寫維持字面 `getItem/setItem/removeItem` 以相容 `tools/history.mjs` 封存隔離。
+- `site.js`：修復 `canApplyUpdate()` 呼叫未定義 `count` 問題，改接 `window.__nmmCanUpdate()` 並相容 `verify.mjs` 單元測試。
 
 ## 單檔離線版產生與驗收、授權和素材來源
-- `node tools/offline.mjs` 產生完整單檔 `offline.html`（內嵌 MIT `LICENSE`、無外部資源），已通過 `tools/verify.mjs` 18/18 測試。
+- `node tools/offline.mjs` 產生 `offline.html`（`v002`、內嵌 MIT `LICENSE`、含 OG Meta、零外部 CDN），`history/v001.html` 已通過 CSP 與離線隔離檢查。
 - 零外部圖檔與字型；`icons/app-{180,192,512}.png` 由 `tools/icons.mjs` 原創生成；`qr.js` 採 `@paulmillr/qr` MIT 授權。
 
 ## 本次更新的通用偏好與範本同步狀態
-- 2026-12-25 依據最新 `webapp-kit` 範本建立 `.webapp-kit` 與 `docs/WEBAPP-RULES.md` 快照。
+- **2026-12-25 R2 對齊 `webapp-kit` `d6540e5`**：
+  - 四層 `docs/KNOWLEDGE.md`（≤ 150 行）。
+  - 共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`）、`:focus-visible`、觸控目標 ≥ 44×44px、WCAG AA 對比加強（`--muted: #59544b`、座標字 `#514434`）、`prefers-reduced-motion: reduce`。
+  - 統一微互動契約：Toast 1.8s 淡出不擠版面、`Esc` 關彈窗／點背景關閉、`?` 開說明、`Ctrl/⌘+S` 下載離線單檔。
+  - Open Graph（`og:type`、`og:title`、`og:description`）。
+  - R053 分享：主頁頂列 `#quickShareBtn`（`main`）開啟 `#ioDialog`，頂端 `#nativeShareBtn` 優先 `navigator.share`、降級複製乾淨正式網址（不含私密參數）＋ 1.8s Toast。
+  - CI：新增 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`（CI 執行 `verify.mjs`＋4 份 `audit-*.mjs`＋`smoke.mjs`）。
+  - UI 打磨：修復檢視歷史著法時 `move-log` 強制捲回底部問題、強化 `status-bar` `min-height` 防抖、強化 `board-wrap` 暖陰影與按鍵回饋、棋盤交叉點支援鍵盤操作。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- **本機 Local 清單（`@catalog`）**：待補登（本次嘗試登記時 `@catalog` 鎖由並行發布佇列佔用逾時，待佇列清空後執行 `node tools/catalog.mjs --add nine-mens-morris "九子直棋"`）。
-- **GitHub 公開目錄（`webApps`）**：待同步（須待 `peterkuo/nine-mens-morris` 建倉與 Pages 上線後執行 `node ..\webapp-kit\tools\publish-app.mjs nine-mens-morris --sync`）。
+- **未修改 `webApps` 公開清單**（本輪由協調者統一批次同步，避免衝突）。
 
 ## 本機預覽、測試、建置及發布指令
-- 區網預覽（執行中）：`http://192.168.1.25:4205`（`node tools/preview.mjs 4205 --lan 192.168.1.25`）
-- 測試：`node --test tools/verify.mjs tests/audit-differential.mjs tests/audit-invariants.mjs tests/audit-tactics.mjs tests/audit-p2p.mjs`
-- 突變：`node tools/audit-mutation.mjs`
-- 校準：`node tools/calibrate-levels.mjs`
-- **待冷卻後一鍵續跑遠端建倉與發布**：
-  ```powershell
-  cd C:\projects\webApp\nine-mens-morris
-  gh repo create peterkuo/nine-mens-morris --public --source=. --remote=origin --push --description "Nine Men's Morris — calm, minimal offline board game with 6-level 24-bit Bitboard AI, move evaluation, classic study library, endgame setup, and P2P online rooms" --homepage "https://peterkuo.github.io/nine-mens-morris/"
-  gh api -X POST repos/peterkuo/nine-mens-morris/pages -f source[branch]=main -f source[path]=/
-  cd C:\projects\webApp\webapp-kit
-  node tools/catalog.mjs --add nine-mens-morris "九子直棋"
-  node tools/publish-app.mjs nine-mens-morris --sync
-  ```
+- 預覽：`node tools/preview.mjs`
+- 單元／靜態／差分／不變量／戰術／P2P 測試：`node --test tools/verify.mjs tests/audit-differential.mjs tests/audit-invariants.mjs tests/audit-tactics.mjs tests/audit-p2p.mjs`
+- 突變測試：`node tools/audit-mutation.mjs`
+- 分級校準：`node tools/calibrate-levels.mjs`
+- 封存舊版：已透過 `tools/history.mjs` 的 `archiveRelease` 封存 `v001`；後續有 `origin/main` 後可用 CLI 補封存。
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- **本機 Git**：已初始化 `main` 分支並提交 `v001`（首筆提交 `9079fdb`，工作區乾淨）。
-- **遠端 GitHub 儲存庫**：尚未建立（受 GitHub 帳號層級 `createRepository` 短期建倉頻率限制暫時受阻：`You have created too many repositories, too quickly. Please try again later.`）。
-- **預定正式網址**：`https://peterkuo.github.io/nine-mens-morris/`（Pages 來源：`main` 根目錄 `/`）。
+- **本機 Git**：`main` 分支已推進至 `v002`（詳見最新 commit）。
+- **遠端 GitHub 儲存庫**：`remote_pending`（尚無 `origin` 遠端，先前記錄受 GitHub `createRepository` 頻率限制，待冷卻後建倉推上 `main` 並開啟 Pages）。
+- **預定正式網址**：`https://peterkuo.github.io/nine-mens-morris/`
 
 ## 已測項目與結果、實機待測項目
-- **6 道品質驗收**：全數 PASS（詳見 `AUDIT_REPORT.md`）：
-  1. 獨立 Reference Model 差分：2,000 局全階段覆蓋 0 差異。
-  2. 不變量與對稱性：盤面守恆、FEN/棋譜往返、D4 (8) 與 Auto16 (16) 全數通過。
-  3. 戰術回歸與 `opponentLevel`：一步成三／必防／困斃／風車／確定性全數通過。
-  4. 隔離環境定向突變：**12/12 (100.0% KILLED)**。
-  5. P2P 故障注入：重複／亂序／舊局重放／非法封包與輔助權限全數通過。
-  6. `verify.mjs` 18/18 PASS ＋ 實機瀏覽器雙視窗 E2E（Desktop `1280×800` 與 Mobile `390×844`）：0 錯誤、0px 溢出、QR `<svg>` 210×210px 實機渲染、打譜／擺殘局／貼上匯入／◎ 評估全數通過。
-- **L1–L6 分級校準（`tools/calibrate-levels.mjs`）**：全綠燈通過（L2vL1 90.0%、L3vL2 75.0%、L4vL3 67.5%、L5vL4 70.0%、L6vL5 67.5%；L3–L6 戰術 5/5；L4–L6 100% 確定性；L1–L5 P95 ≤ 9.6ms、L6 P95 = 116.4ms）。
-- **實機待測**：待使用者於區網手機／桌機試玩並確認是否「發布」（Git + GH Pages + `webApps` 公開清單文案確認）。
+- **Static + 規則／差分／不變量／戰術／P2P 測試（v002）**：**30/30 PASS**（2.46s；含 `archive index is complete` 驗證 `history/v001.html` 與 `archive builder refuses networked...` 驗證 `v002`）。
+- **無頭 Edge CDP 煙霧測試（v002，已清理暫存腳本）**：**22/22 PASS**
+  - Desktop `1280×800` 與 Mobile `390×844`：0 `console.error` / `pageerror` / HTTP≥400、0px 水平溢位、`v002` 正確顯示、OG Meta 齊備、主要按鍵與分享鍵皆 ≥ 44×44px。
+  - 核心互動（落子＋AI 回應）、`schemaVersion: 1` 重整還原、損毀 JSON 安全降級不白屏。
+  - R053 分享彈窗＋`#nativeShareBtn` Toast 顯示與 1.8s 自動淡出、QR `<svg>` 渲染、`?` 開說明、`history/v001.html` 列表載入、全域錯誤逃生列顯示。
+  - 離線單檔 `file:///.../offline.html`（`390×844`）：`v002`、0 錯誤、0px 水平溢位、棋盤與 QR 渲染正常。
+- **既有 v001 未異動核心驗證沿用**：突變測試 12/12 KILLED、L1–L6 分級校準全通過（本輪未動 `engine.js` / `ai.js`）。
+- **待實機／待發布確認**：待遠端建倉（`remote_pending`）後於實機驗證 GitHub Pages、GitHub Actions CI 首跑與 `navigator.share` 原生選單。
 
 ## 已知限制與下一步
-- 等待使用者於 `http://192.168.1.25:4205` 試玩回饋；若確認「發布」，再進行初始化 Git、提交、推上 GitHub Pages 與確認 `webApps` 總覽一行介紹。
+- 尚無 `origin` 遠端（`remote_pending`），本機已完成 `v002` 提交；待遠端建倉並推送 `main` 後由協調者同步 `webApps` 公開清單。
+- 非中英文語系（`ja`–`th`）仍有 v001 既有英文 fallback 條目，可於後續專輪補翻。

@@ -3,16 +3,18 @@
   --surface: #fbf9f3;
   --surface-alt: #ece6d8;
   --ink: #2c2a26;
-  --muted: #666158;
+  --muted: #59544b;
   --accent: #38574a;
   --accent-soft: #e3ece7;
   --danger: #b52b27;
   --danger-soft: #fae8e7;
-  --border: #d8d0be;
+  --line: #d8d0be;
+  --border: var(--line);
   --board-bg: #e7d9bc;
   --board-line: #4d3e2e;
   --radius: 12px;
-  --shadow: 0 2px 10px rgba(44, 42, 38, 0.08);
+  --tap-min: 44px;
+  --shadow: 0 4px 16px rgba(44, 42, 38, 0.11);
   --top-gap: 10px;
 }
 
@@ -30,6 +32,19 @@ html, body {
 
 #update[hidden] { display: none; }
 [hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button, select, a.export-card, #offline {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
 
 .layout {
   max-width: 1120px;
@@ -76,12 +91,13 @@ html, body {
   font-size: 0.75rem;
   color: var(--muted);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .top-controls {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
 }
 
@@ -92,17 +108,22 @@ select, button, input, textarea {
 
 .top-controls select,
 .top-controls button {
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--surface);
-  padding: 0 8px;
+  padding: 0 10px;
   cursor: pointer;
   white-space: nowrap;
 }
 
+.top-controls select:hover,
+.top-controls button:hover {
+  background: var(--surface-alt);
+}
+
 #language {
-  min-width: 114px;
+  min-width: 112px;
 }
 
 #levelSelect {
@@ -110,8 +131,12 @@ select, button, input, textarea {
 }
 
 #quickShareBtn, #help {
-  width: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
   padding: 0;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -123,9 +148,10 @@ select, button, input, textarea {
   font-weight: 700;
   background: var(--accent);
   color: #fff;
-  padding: 4px 8px;
-  border-radius: 8px;
+  padding: 6px 9px;
+  border-radius: 9px;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .workspace {
@@ -202,10 +228,10 @@ select, button, input, textarea {
 
 .board-wrap {
   background: var(--board-bg);
-  border: 1.5px solid #cbb793;
+  border: 1.5px solid #c3ad85;
   border-radius: 14px;
-  padding: 8px;
-  box-shadow: var(--shadow);
+  padding: 10px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   width: 100%;
   max-width: 540px;
   margin: 0 auto;
@@ -229,9 +255,10 @@ select, button, input, textarea {
 
 .status-bar {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 10px 12px;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -326,9 +353,9 @@ select, button, input, textarea {
 .action-bar button,
 .action-bar select,
 .study-controls button {
-  min-height: 42px;
+  min-height: var(--tap-min);
   min-width: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
   padding: 6px 8px;
@@ -455,7 +482,7 @@ select, button, input, textarea {
 }
 
 .study-controls button {
-  min-height: 38px;
+  min-height: var(--tap-min);
   font-size: 0.8rem;
   padding: 4px;
 }
@@ -473,19 +500,24 @@ select, button, input, textarea {
 }
 
 .pill-btn, .mini-pill, .small-btn {
-  border: 1px solid var(--border);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
-  padding: 4px 10px;
-  font-size: 0.82rem;
+  padding: 6px 12px;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.small-btn { border-radius: 8px; padding: 6px 10px; }
+.small-btn { border-radius: 9px; padding: 6px 12px; }
 
 .primary-btn {
+  min-height: var(--tap-min);
   background: var(--accent) !important;
   color: #fff !important;
   border-color: var(--accent) !important;
@@ -496,6 +528,7 @@ select, button, input, textarea {
 }
 
 .danger-btn {
+  min-height: var(--tap-min);
   background: var(--danger-soft) !important;
   color: var(--danger) !important;
   border-color: #e4b5b3 !important;
@@ -536,15 +569,23 @@ dialog::backdrop {
 }
 
 .icon-close {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 10px;
+  border: 1px solid var(--line);
   background: var(--bg);
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   cursor: pointer;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
 }
+
+.icon-close:hover { background: var(--surface-alt); }
 
 .menu-stack, .newgame-opts, .notation-section {
   display: flex;
@@ -597,10 +638,11 @@ dialog::backdrop {
 }
 
 .seg-btn {
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 9px;
   background: var(--surface);
-  padding: 5px 10px;
+  padding: 6px 12px;
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
@@ -614,19 +656,28 @@ dialog::backdrop {
 }
 
 .export-card {
+  min-height: var(--tap-min);
   text-align: left;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
-  padding: 9px 10px;
+  padding: 10px 12px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+.export-card:hover { background: var(--surface-alt); }
 .export-card-wide { grid-column: 1 / -1; }
 .export-card span { font-size: 0.78rem; color: var(--muted); }
+.primary-soft-card {
+  background: var(--accent-soft);
+  border-color: #9cb9ab;
+  color: #1f392e;
+}
+.primary-soft-card:hover { background: #d5e3dc; }
+.primary-soft-card span { color: #2b4e3f; }
 
 .export-pair-card {
   border: 1px solid var(--border);
@@ -791,15 +842,83 @@ textarea#importInput {
   border-radius: 999px;
   background: #23211e;
   color: #fff;
-  padding: 8px 16px;
+  padding: 9px 18px;
   font-size: 0.86rem;
   font-weight: 600;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
   z-index: 9999;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.app-toast.toast-fading {
+  opacity: 0;
+  transform: translate(-50%, 6px);
+}
+
+.error-escape {
+  position: fixed;
+  inset: auto 12px max(12px, env(safe-area-inset-bottom)) 12px;
+  margin: 0 auto;
+  max-width: 680px;
+  z-index: 9998;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--danger);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+
+.error-escape-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Install offline link touch target */
+#offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: #1f392e;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#offline:hover { background: #d5e3dc; }
+
+#update {
+  min-height: var(--tap-min);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* SVG board animations */
 .pt-hit { cursor: pointer; }
+.pt-hit:focus-visible {
+  outline: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-dasharray: 4 3;
+}
 .stone-capturable { animation: nmmPulse 0.95s ease-in-out infinite; }
 @keyframes nmmPulse {
   0%, 100% { stroke-width: 3.2; opacity: 1; }
@@ -809,7 +928,7 @@ textarea#importInput {
 footer {
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
   font-size: 0.82rem;
   color: var(--muted);
 }
@@ -824,7 +943,7 @@ footer a { color: var(--accent); }
   }
   .board-wrap {
     max-width: 100%;
-    padding: 5px;
+    padding: 6px;
   }
   .topbar {
     gap: 6px;
@@ -832,15 +951,26 @@ footer a { color: var(--accent); }
   .top-controls {
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
   }
   #language {
-    min-width: 7.4rem;
-    flex: 1 1 auto;
+    min-width: 0;
+    flex: 1 1 0;
   }
   #levelSelect {
-    flex: 1 1 auto;
+    min-width: 0;
+    flex: 1 1 0;
   }
   .study-controls .btn-label {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

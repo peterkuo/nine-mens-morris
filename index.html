@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Nine Men's Morris — a calm, minimal offline board game against a 6-level Bitboard AI with move evaluation, classic study library, endgame setup, and P2P online play.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nine Men's Morris — 九子直棋">
+  <meta property="og:description" content="Nine Men's Morris — a calm, minimal offline board game against a 6-level Bitboard AI with move evaluation, classic study library, endgame setup, and P2P online play.">
   <title>Nine Men's Morris</title>
   <!-- web:head -->
   <link rel="canonical" href="https://peterkuo.github.io/nine-mens-morris/">
@@ -383,6 +386,10 @@
         </div>
       </div>
       <div class="export-grid">
+        <button id="nativeShareBtn" type="button" class="export-card export-card-wide primary-soft-card">
+          <strong data-text="nativeShareTitle">Share this app</strong>
+          <span data-text="nativeShareDesc">Opens system share sheet or copies the clean official link</span>
+        </button>
         <button id="showQrBtn" type="button" class="export-card">
           <strong data-text="showQr">QR Code</strong>
           <span data-text="showQrDesc">Scan to open this exact board</span>
@@ -569,6 +576,15 @@
       <button id="urlApplyBtn" type="button" class="primary-btn" data-text="urlLoadShared">Load shared game</button>
     </div>
   </dialog>
+
+  <div id="errorEscape" class="error-escape" role="alert" hidden>
+    <span id="errorEscapeText" data-text="errorEscapeMsg">Something unexpected happened. You can reload or reset saved settings.</span>
+    <div class="error-escape-actions">
+      <button id="errorReloadBtn" type="button" class="small-btn" data-text="errorReload">Reload</button>
+      <button id="errorResetBtn" type="button" class="small-btn danger-btn" data-text="errorReset">Reset settings</button>
+      <button id="errorDismissBtn" type="button" class="icon-close" aria-label="Close">×</button>
+    </div>
+  </div>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 </body>

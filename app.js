@@ -10,8 +10,20 @@
   const STORAGE_KEY = 'nmm:state:v1';
   const LANG_KEY = 'nmm:lang';
   const SOUND_KEY = 'nmm:sound';
+  const SCHEMA_VERSION = 1;
 
   const $ = id => document.getElementById(id);
+
+  // Safe storage wrappers (direct getItem/setItem/removeItem calls for archive isolation)
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function storageSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch { return false; }
+  }
+  function storageRemove(key) {
+    try { localStorage.removeItem(key); return true; } catch { return false; }
+  }
 
   // App State
   let lang = 'en';
@@ -62,6 +74,8 @@
 
   let pendingUrlImport = null;
   let toastTimer = null;
+  let toastFadeTimer = null;
+  let errorEscapeShown = false;
 
   // Helpers
   function t(key, vars) {
@@ -127,6 +141,9 @@
   function showToast(msg) {
     const el = $('appToast');
     if (!el) return;
+    if (toastTimer) clearTimeout(toastTimer);
+    if (toastFadeTimer) clearTimeout(toastFadeTimer);
+    el.classList.remove('toast-fading');
     el.textContent = msg;
     try {
       if (typeof el.showPopover === 'function') {
@@ -137,15 +154,26 @@
     } catch {
       el.hidden = false;
     }
-    if (toastTimer) clearTimeout(toastTimer);
+    toastFadeTimer = setTimeout(() => {
+      el.classList.add('toast-fading');
+    }, 1580);
     toastTimer = setTimeout(() => {
+      el.classList.remove('toast-fading');
       try {
         if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) el.hidePopover();
         else el.hidden = true;
       } catch {
         el.hidden = true;
       }
-    }, 2200);
+    }, 1800);
+  }
+
+  function showErrorEscape() {
+    if (errorEscapeShown) return;
+    const bar = $('errorEscape');
+    if (!bar) return;
+    errorEscapeShown = true;
+    bar.hidden = false;
   }
 
   async function copyText(text, label) {
@@ -156,12 +184,42 @@
         return true;
       }
     } catch { /* fallback below */ }
+    const input = $('copyFallbackInput');
     $('copyFallbackLabel').textContent = label || '';
-    $('copyFallbackInput').value = text;
+    input.value = text;
     $('copyFallbackRow').hidden = false;
-    $('copyFallbackInput').select();
-    showToast(t('copiedToast'));
-    return false;
+    let copied = false;
+    try {
+      input.select();
+      copied = typeof document.execCommand === 'function' && document.execCommand('copy');
+    } catch { /* manual select remains available */ }
+    showToast(copied ? t('copiedToast') : t('copiedFallback'));
+    return copied;
+  }
+
+  function buildCleanAppUrl() {
+    if (location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+      return CFG.publicUrl;
+    }
+    return location.origin + location.pathname;
+  }
+
+  async function handleNativeShare() {
+    const url = buildCleanAppUrl();
+    const shareData = {
+      title: t('appTitle'),
+      text: t('appTitle') + ' — ' + CFG.shortUrlLabel,
+      url
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyText(url, t('nativeShareTitle'));
   }
 
   function renderQrInto(boxEl, url) {
@@ -197,32 +255,34 @@
   // Persistence
   function saveLocal() {
     if (mode === 'online' || mode === 'spectate') return;
-    try {
-      const payload = {
-        level,
-        humanSide,
-        rules,
-        initialFen: E.toFen(initialBoard),
-        moves: history.slice(1).map(h => h.notation),
-        viewPly
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch { /* ignore quota */ }
+    const payload = {
+      schemaVersion: SCHEMA_VERSION,
+      level,
+      humanSide,
+      rules,
+      initialFen: E.toFen(initialBoard),
+      moves: history.slice(1).map(h => h.notation),
+      viewPly
+    };
+    storageSet(STORAGE_KEY, JSON.stringify(payload));
   }
 
   function loadLocal() {
     try {
-      const rawLang = localStorage.getItem(LANG_KEY);
+      const rawLang = storageGet(LANG_KEY);
       if (rawLang && (rawLang === 'auto' || messages[rawLang])) langPref = rawLang;
-      const rawSound = localStorage.getItem(SOUND_KEY);
+      const rawSound = storageGet(SOUND_KEY);
       if (rawSound === '0') soundOn = false;
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = storageGet(STORAGE_KEY);
       if (!raw) return;
       const d = JSON.parse(raw);
-      if (d.level >= 1 && d.level <= 6) level = Number(d.level);
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return;
+      if (typeof d.schemaVersion === 'number' && d.schemaVersion > SCHEMA_VERSION) return;
+      const parsedLv = Number(d.level);
+      if (Number.isInteger(parsedLv) && parsedLv >= 1 && parsedLv <= 6) level = parsedLv;
       if (d.humanSide === 'w' || d.humanSide === 'b') humanSide = d.humanSide;
-      if (d.rules) rules = E.normalizeRules(d.rules);
-      const init = d.initialFen ? E.fromFen(d.initialFen) : E.initialState(rules);
+      if (d.rules && typeof d.rules === 'object') rules = E.normalizeRules(d.rules);
+      const init = typeof d.initialFen === 'string' ? E.fromFen(d.initialFen) : E.initialState(rules);
       if (init) {
         initialBoard = init;
         rules = E.normalizeRules(init.rules);
@@ -230,15 +290,19 @@
         let cur = E.cloneState(init);
         if (Array.isArray(d.moves)) {
           for (const ms of d.moves) {
+            if (typeof ms !== 'string') break;
             const mv = E.parseMove(ms);
             if (!mv || !E.isLegalMove(cur, mv)) break;
             cur = E.applyMove(cur, mv);
             history.push({ state: cur, move: mv, notation: E.formatMove(mv) });
           }
         }
-        viewPly = Math.max(0, Math.min(history.length - 1, Number(d.viewPly) || history.length - 1));
+        const savedPly = Number(d.viewPly);
+        viewPly = Number.isFinite(savedPly)
+          ? Math.max(0, Math.min(history.length - 1, Math.trunc(savedPly)))
+          : history.length - 1;
       }
-    } catch { /* ignore corrupt storage */ }
+    } catch { /* degrade safely on corrupt storage */ }
   }
 
   // I18n
@@ -292,6 +356,12 @@
 
     $('studySearch').placeholder = t('studySearchPlaceholder');
     $('soundToggle').checked = soundOn;
+    $('quickShareBtn').setAttribute('aria-label', t('shareBtn'));
+    $('quickShareBtn').title = t('shareBtn');
+    $('help').setAttribute('aria-label', t('help'));
+    $('help').title = t('help');
+    $('levelSelect').setAttribute('aria-label', t('diffLabel'));
+    $('language').setAttribute('aria-label', t('langLabel'));
     if (typeof RELEASE !== 'undefined') {
       $('version').textContent = RELEASE;
       const av = $('activeVersion');
@@ -359,14 +429,14 @@
     for (let i = 0; i < 7; i++) {
       const tx = svgEl('text', {
         x: pad + i * step, y: 446,
-        'text-anchor': 'middle', fill: '#6c5c48', 'font-size': 13, 'font-weight': 600
+        'text-anchor': 'middle', fill: '#514434', 'font-size': 13, 'font-weight': 600
       });
       tx.textContent = files[i];
       svg.appendChild(tx);
 
       const ty = svgEl('text', {
         x: 20, y: pad + i * step + 5,
-        'text-anchor': 'middle', fill: '#6c5c48', 'font-size': 13, 'font-weight': 600
+        'text-anchor': 'middle', fill: '#514434', 'font-size': 13, 'font-weight': 600
       });
       ty.textContent = String(7 - i);
       svg.appendChild(ty);
@@ -485,12 +555,18 @@
         }));
       }
 
-      // Transparent large hit target for mobile touch ergonomics
+      // Transparent large hit target for mobile touch ergonomics & keyboard access
       const hit = svgEl('circle', {
         cx: x, cy: y, r: 26, fill: 'transparent', class: 'pt-hit',
-        'data-sq': sq, role: 'button', 'aria-label': E.COORDS[sq]
+        'data-sq': sq, role: 'button', tabindex: '0', 'aria-label': E.COORDS[sq]
       });
       hit.addEventListener('click', () => handleSquareClick(sq));
+      hit.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleSquareClick(sq);
+        }
+      });
       svg.appendChild(hit);
     }
   }
@@ -549,7 +625,7 @@
       });
       log.appendChild(chip);
     }
-    log.scrollTop = log.scrollHeight;
+    if (viewPly === history.length - 1) log.scrollTop = log.scrollHeight;
   }
 
   function renderStatus() {
@@ -1199,7 +1275,7 @@
   function wireEvents() {
     $('language').addEventListener('change', (e) => {
       langPref = e.target.value;
-      try { localStorage.setItem(LANG_KEY, langPref); } catch {}
+      storageSet(LANG_KEY, langPref);
       applyTranslations();
     });
 
@@ -1212,7 +1288,7 @@
     $('help').addEventListener('click', () => $('helpDialog').showModal());
     $('soundToggle').addEventListener('change', (e) => {
       soundOn = e.target.checked;
-      try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch {}
+      storageSet(SOUND_KEY, soundOn ? '1' : '0');
     });
 
     $('copySettingsUrlBtn').addEventListener('click', () => {
@@ -1473,6 +1549,7 @@
     });
 
     // IO / Share Dialog
+    $('nativeShareBtn').addEventListener('click', handleNativeShare);
     $('showQrBtn').addEventListener('click', () => {
       const url = buildShareUrl(currentState());
       renderQrInto($('qrBox'), url);
@@ -1688,6 +1765,36 @@
         startNewGame(st, 'solo');
       }
     });
+
+    // Global error escape hatch buttons
+    $('errorReloadBtn').addEventListener('click', () => { window.history.go(0); });
+    $('errorResetBtn').addEventListener('click', () => {
+      storageRemove(STORAGE_KEY);
+      storageRemove(LANG_KEY);
+      storageRemove(SOUND_KEY);
+      window.history.go(0);
+    });
+    $('errorDismissBtn').addEventListener('click', () => {
+      $('errorEscape').hidden = true;
+    });
+
+    // Backdrop click closes dialogs safely
+    for (const dlg of document.querySelectorAll('dialog')) {
+      dlg.addEventListener('click', (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+    }
+
+    // Unified keyboard shortcut: '?' opens Help (Esc closes dialog natively; Ctrl/Cmd+S in download.js)
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+      if (e.key === '?' && !document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        $('helpDialog').showModal();
+      }
+    });
   }
 
   function handleUrlParams() {
@@ -1720,6 +1827,19 @@
       }
     }
   }
+
+  // Global error escape hatch
+  window.addEventListener('error', (e) => {
+    const msg = e && e.message ? String(e.message) : '';
+    if (/ResizeObserver loop/i.test(msg)) return;
+    showErrorEscape();
+  });
+  window.addEventListener('unhandledrejection', () => {
+    showErrorEscape();
+  });
+
+  // Expose safe update guard for site.js
+  window.__nmmCanUpdate = () => mode !== 'online' && mode !== 'spectate' && viewPly === 0 && !aiBusy;
 
   // Boot
   loadLocal();

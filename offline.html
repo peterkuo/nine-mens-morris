@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Nine Men's Morris — a calm, minimal offline board game against a 6-level Bitboard AI with move evaluation, classic study library, endgame setup, and P2P online play.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nine Men's Morris — 九子直棋">
+  <meta property="og:description" content="Nine Men's Morris — a calm, minimal offline board game against a 6-level Bitboard AI with move evaluation, classic study library, endgame setup, and P2P online play.">
   <title>Nine Men's Morris</title>
   <meta name="robots" content="noindex">
   <style>
@@ -14,16 +17,18 @@
   --surface: #fbf9f3;
   --surface-alt: #ece6d8;
   --ink: #2c2a26;
-  --muted: #666158;
+  --muted: #59544b;
   --accent: #38574a;
   --accent-soft: #e3ece7;
   --danger: #b52b27;
   --danger-soft: #fae8e7;
-  --border: #d8d0be;
+  --line: #d8d0be;
+  --border: var(--line);
   --board-bg: #e7d9bc;
   --board-line: #4d3e2e;
   --radius: 12px;
-  --shadow: 0 2px 10px rgba(44, 42, 38, 0.08);
+  --tap-min: 44px;
+  --shadow: 0 4px 16px rgba(44, 42, 38, 0.11);
   --top-gap: 10px;
 }
 
@@ -41,6 +46,19 @@ html, body {
 
 #update[hidden] { display: none; }
 [hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button, select, a.export-card, #offline {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
 
 .layout {
   max-width: 1120px;
@@ -87,12 +105,13 @@ html, body {
   font-size: 0.75rem;
   color: var(--muted);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .top-controls {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
 }
 
@@ -103,17 +122,22 @@ select, button, input, textarea {
 
 .top-controls select,
 .top-controls button {
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--surface);
-  padding: 0 8px;
+  padding: 0 10px;
   cursor: pointer;
   white-space: nowrap;
 }
 
+.top-controls select:hover,
+.top-controls button:hover {
+  background: var(--surface-alt);
+}
+
 #language {
-  min-width: 114px;
+  min-width: 112px;
 }
 
 #levelSelect {
@@ -121,8 +145,12 @@ select, button, input, textarea {
 }
 
 #quickShareBtn, #help {
-  width: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
   padding: 0;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -134,9 +162,10 @@ select, button, input, textarea {
   font-weight: 700;
   background: var(--accent);
   color: #fff;
-  padding: 4px 8px;
-  border-radius: 8px;
+  padding: 6px 9px;
+  border-radius: 9px;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .workspace {
@@ -213,10 +242,10 @@ select, button, input, textarea {
 
 .board-wrap {
   background: var(--board-bg);
-  border: 1.5px solid #cbb793;
+  border: 1.5px solid #c3ad85;
   border-radius: 14px;
-  padding: 8px;
-  box-shadow: var(--shadow);
+  padding: 10px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   width: 100%;
   max-width: 540px;
   margin: 0 auto;
@@ -240,9 +269,10 @@ select, button, input, textarea {
 
 .status-bar {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 10px 12px;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -337,9 +367,9 @@ select, button, input, textarea {
 .action-bar button,
 .action-bar select,
 .study-controls button {
-  min-height: 42px;
+  min-height: var(--tap-min);
   min-width: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
   padding: 6px 8px;
@@ -466,7 +496,7 @@ select, button, input, textarea {
 }
 
 .study-controls button {
-  min-height: 38px;
+  min-height: var(--tap-min);
   font-size: 0.8rem;
   padding: 4px;
 }
@@ -484,19 +514,24 @@ select, button, input, textarea {
 }
 
 .pill-btn, .mini-pill, .small-btn {
-  border: 1px solid var(--border);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
-  padding: 4px 10px;
-  font-size: 0.82rem;
+  padding: 6px 12px;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.small-btn { border-radius: 8px; padding: 6px 10px; }
+.small-btn { border-radius: 9px; padding: 6px 12px; }
 
 .primary-btn {
+  min-height: var(--tap-min);
   background: var(--accent) !important;
   color: #fff !important;
   border-color: var(--accent) !important;
@@ -507,6 +542,7 @@ select, button, input, textarea {
 }
 
 .danger-btn {
+  min-height: var(--tap-min);
   background: var(--danger-soft) !important;
   color: var(--danger) !important;
   border-color: #e4b5b3 !important;
@@ -547,15 +583,23 @@ dialog::backdrop {
 }
 
 .icon-close {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 10px;
+  border: 1px solid var(--line);
   background: var(--bg);
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   cursor: pointer;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
 }
+
+.icon-close:hover { background: var(--surface-alt); }
 
 .menu-stack, .newgame-opts, .notation-section {
   display: flex;
@@ -608,10 +652,11 @@ dialog::backdrop {
 }
 
 .seg-btn {
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 9px;
   background: var(--surface);
-  padding: 5px 10px;
+  padding: 6px 12px;
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
@@ -625,19 +670,28 @@ dialog::backdrop {
 }
 
 .export-card {
+  min-height: var(--tap-min);
   text-align: left;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
-  padding: 9px 10px;
+  padding: 10px 12px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+.export-card:hover { background: var(--surface-alt); }
 .export-card-wide { grid-column: 1 / -1; }
 .export-card span { font-size: 0.78rem; color: var(--muted); }
+.primary-soft-card {
+  background: var(--accent-soft);
+  border-color: #9cb9ab;
+  color: #1f392e;
+}
+.primary-soft-card:hover { background: #d5e3dc; }
+.primary-soft-card span { color: #2b4e3f; }
 
 .export-pair-card {
   border: 1px solid var(--border);
@@ -802,15 +856,83 @@ textarea#importInput {
   border-radius: 999px;
   background: #23211e;
   color: #fff;
-  padding: 8px 16px;
+  padding: 9px 18px;
   font-size: 0.86rem;
   font-weight: 600;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
   z-index: 9999;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.app-toast.toast-fading {
+  opacity: 0;
+  transform: translate(-50%, 6px);
+}
+
+.error-escape {
+  position: fixed;
+  inset: auto 12px max(12px, env(safe-area-inset-bottom)) 12px;
+  margin: 0 auto;
+  max-width: 680px;
+  z-index: 9998;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--danger);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+
+.error-escape-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Install offline link touch target */
+#offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: #1f392e;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#offline:hover { background: #d5e3dc; }
+
+#update {
+  min-height: var(--tap-min);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* SVG board animations */
 .pt-hit { cursor: pointer; }
+.pt-hit:focus-visible {
+  outline: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-dasharray: 4 3;
+}
 .stone-capturable { animation: nmmPulse 0.95s ease-in-out infinite; }
 @keyframes nmmPulse {
   0%, 100% { stroke-width: 3.2; opacity: 1; }
@@ -820,7 +942,7 @@ textarea#importInput {
 footer {
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
   font-size: 0.82rem;
   color: var(--muted);
 }
@@ -835,7 +957,7 @@ footer a { color: var(--accent); }
   }
   .board-wrap {
     max-width: 100%;
-    padding: 5px;
+    padding: 6px;
   }
   .topbar {
     gap: 6px;
@@ -843,16 +965,27 @@ footer a { color: var(--accent); }
   .top-controls {
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
   }
   #language {
-    min-width: 7.4rem;
-    flex: 1 1 auto;
+    min-width: 0;
+    flex: 1 1 0;
   }
   #levelSelect {
-    flex: 1 1 auto;
+    min-width: 0;
+    flex: 1 1 0;
   }
   .study-controls .btn-label {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
@@ -1194,6 +1327,10 @@ SOFTWARE.</pre></details>
         </div>
       </div>
       <div class="export-grid">
+        <button id="nativeShareBtn" type="button" class="export-card export-card-wide primary-soft-card">
+          <strong data-text="nativeShareTitle">Share this app</strong>
+          <span data-text="nativeShareDesc">Opens system share sheet or copies the clean official link</span>
+        </button>
         <button id="showQrBtn" type="button" class="export-card">
           <strong data-text="showQr">QR Code</strong>
           <span data-text="showQrDesc">Scan to open this exact board</span>
@@ -1381,9 +1518,18 @@ SOFTWARE.</pre></details>
     </div>
   </dialog>
 
+  <div id="errorEscape" class="error-escape" role="alert" hidden>
+    <span id="errorEscapeText" data-text="errorEscapeMsg">Something unexpected happened. You can reload or reset saved settings.</span>
+    <div class="error-escape-actions">
+      <button id="errorReloadBtn" type="button" class="small-btn" data-text="errorReload">Reload</button>
+      <button id="errorResetBtn" type="button" class="small-btn danger-btn" data-text="errorReset">Reset settings</button>
+      <button id="errorDismissBtn" type="button" class="icon-close" aria-label="Close">×</button>
+    </div>
+  </div>
+
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1589,7 +1735,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Share this app",
+    "nativeShareDesc": "Opens system share sheet or copies the clean official link",
+    "shareBtn": "Share",
+    "diffLabel": "Difficulty",
+    "langLabel": "Language",
+    "copiedFallback": "Select and copy the link below.",
+    "errorEscapeMsg": "Something unexpected happened. You can reload or reset saved settings.",
+    "errorReload": "Reload",
+    "errorReset": "Reset settings"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1791,7 +1946,16 @@ const messages = {
     "helpPlay": "<strong>玩法說明：</strong>24 個交叉點，雙方各 9 子。<b>1. 佈子</b>：輪流放子至空位。<b>2. 移動</b>：9 子放完後沿線移至相鄰空位。<b>3. 飛子</b>（可於模式開關）：剩 3 子時可飛至任意空位。任三子連成一線（<b>成三</b>）立刻移除對手一顆未成三棋子（若對手全員成三則任選）。讓對手剩 2 子或無子可動即勝。",
     "helpTools": "<strong>工具列：</strong>點擊棋譜任一步可檢視或分支續下；提供 <b>悔棋／前進</b>、<b>◎ 評估</b>、<b>☰ 模式</b>（切換飛子與 50/100 步和局規則、名局打譜、擺殘局、線上 P2P 4 碼開房與觀戰）。",
     "helpLevels": "<strong>6 級 AI 引擎：</strong>採用 24-bit Bitboard ＋ Zobrist 置換表 ＋ PVS 搜尋。Lv.1–2 友善入門；Lv.3–6 一步成三／必防零漏殺；Lv.4–6 100% 確定性。",
-    "helpEvalNote": "<strong>評估說明：</strong>單人對 AI 時「◎ 評估」依當前對手難度顯示預期勝率，但絕不掩蓋明顯失誤；對 Lv.6、雙人、打譜與擺殘局顯示客觀最強勝率。當引擎算透必勝／必敗定局時，會直接標示「勝+N 步／負-N 步」。"
+    "helpEvalNote": "<strong>評估說明：</strong>單人對 AI 時「◎ 評估」依當前對手難度顯示預期勝率，但絕不掩蓋明顯失誤；對 Lv.6、雙人、打譜與擺殘局顯示客觀最強勝率。當引擎算透必勝／必敗定局時，會直接標示「勝+N 步／負-N 步」。",
+    "nativeShareTitle": "分享給朋友",
+    "nativeShareDesc": "呼叫系統分享選單，或複製乾淨正式網址",
+    "shareBtn": "分享",
+    "diffLabel": "難度",
+    "langLabel": "語言",
+    "copiedFallback": "請手動選取並複製下方連結。",
+    "errorEscapeMsg": "發生未預期的錯誤，可重新載入或重設設定。",
+    "errorReload": "重新載入",
+    "errorReset": "重設設定"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1993,7 +2157,16 @@ const messages = {
     "helpPlay": "<strong>玩法说明：</strong>24 个交叉点，双方各 9 子。<b>1. 布子</b>：轮流放子至空位。<b>2. 移动</b>：9 子放完后沿线移至相邻空位。<b>3. 飞子</b>（可在模式开关）：剩 3 子时可飞至任意空位。任三子连成一线（<b>成三</b>）立刻移除对手一颗未成三棋子（若对手全员成三则任选）。让对手剩 2 子或无子可动即胜。",
     "helpTools": "<strong>工具栏：</strong>点击棋谱任一步可查看或分支续下；提供 <b>悔棋／前进</b>、<b>◎ 评估</b>、<b>☰ 模式</b>（切换飞子与 50/100 步和棋规则、名局打谱、摆残局、线上 P2P 4 码开房与观战）。",
     "helpLevels": "<strong>6 级 AI 引擎：</strong>采用 24-bit Bitboard ＋ Zobrist 置换表 ＋ PVS 搜索。Lv.1–2 友善入门；Lv.3–6 一步成三／必防零漏杀；Lv.4–6 100% 确定性。",
-    "helpEvalNote": "<strong>评估说明：</strong>单人对 AI 时「◎ 评估」依当前对手难度显示预期胜率，但绝不掩盖明显失误；对 Lv.6、双人、打谱与摆残局显示客观最强胜率。当引擎算透必胜／必败定局时，会直接标示「胜+N 步／负-N 步」。"
+    "helpEvalNote": "<strong>评估说明：</strong>单人对 AI 时「◎ 评估」依当前对手难度显示预期胜率，但绝不掩盖明显失误；对 Lv.6、双人、打谱与摆残局显示客观最强胜率。当引擎算透必胜／必败定局时，会直接标示「胜+N 步／负-N 步」。",
+    "nativeShareTitle": "分享给朋友",
+    "nativeShareDesc": "调用系统分享菜单，或复制干净正式网址",
+    "shareBtn": "分享",
+    "diffLabel": "难度",
+    "langLabel": "语言",
+    "copiedFallback": "请手动选取并复制下方链接。",
+    "errorEscapeMsg": "发生未预期的错误，可重新载入或重设设置。",
+    "errorReload": "重新载入",
+    "errorReset": "重设设置"
   },
   "ja": {
     "name": "日本語",
@@ -2129,7 +2302,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "コピーしました！",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -2195,7 +2368,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "このアプリを共有",
+    "nativeShareDesc": "共有メニューを開くか公式リンクをコピーします",
+    "shareBtn": "共有",
+    "diffLabel": "難易度",
+    "langLabel": "言語",
+    "copiedFallback": "下のリンクを選択してコピーしてください。",
+    "errorEscapeMsg": "予期しないエラーが発生しました。再読み込みか設定のリセットができます。",
+    "errorReload": "再読み込み",
+    "errorReset": "設定をリセット"
   },
   "ko": {
     "name": "한국어",
@@ -2331,7 +2513,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "복사되었습니다!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -2397,7 +2579,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "이 앱 공유하기",
+    "nativeShareDesc": "시스템 공유 시트를 열거나 공식 링크를 복사합니다",
+    "shareBtn": "공유",
+    "diffLabel": "난이도",
+    "langLabel": "언어",
+    "copiedFallback": "아래 링크를 선택해 복사하세요.",
+    "errorEscapeMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
+    "errorReload": "새로고침",
+    "errorReset": "설정 초기화"
   },
   "es": {
     "name": "Español",
@@ -2533,7 +2724,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "¡Copiado!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -2599,7 +2790,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Compartir esta app",
+    "nativeShareDesc": "Abre el menú de compartir o copia el enlace oficial limpio",
+    "shareBtn": "Compartir",
+    "diffLabel": "Dificultad",
+    "langLabel": "Idioma",
+    "copiedFallback": "Selecciona y copia el enlace de abajo.",
+    "errorEscapeMsg": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes.",
+    "errorReload": "Recargar",
+    "errorReset": "Restablecer ajustes"
   },
   "pt": {
     "name": "Português",
@@ -2735,7 +2935,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "Copiado!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -2801,7 +3001,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Compartilhar este app",
+    "nativeShareDesc": "Abre o menu de compartilhamento ou copia o link oficial limpo",
+    "shareBtn": "Compartilhar",
+    "diffLabel": "Dificuldade",
+    "langLabel": "Idioma",
+    "copiedFallback": "Selecione e copie o link abaixo.",
+    "errorEscapeMsg": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações.",
+    "errorReload": "Recarregar",
+    "errorReset": "Redefinir"
   },
   "fr": {
     "name": "Français",
@@ -2937,7 +3146,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "Copié !",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -3003,7 +3212,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Partager cette app",
+    "nativeShareDesc": "Ouvre le partage système ou copie le lien officiel propre",
+    "shareBtn": "Partager",
+    "diffLabel": "Difficulté",
+    "langLabel": "Langue",
+    "copiedFallback": "Sélectionnez et copiez le lien ci-dessous.",
+    "errorEscapeMsg": "Une erreur inattendue est survenue. Vous pouvez recharger ou réinitialiser.",
+    "errorReload": "Recharger",
+    "errorReset": "Réinitialiser"
   },
   "de": {
     "name": "Deutsch",
@@ -3139,7 +3357,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "Kopiert!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -3205,7 +3423,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Diese App teilen",
+    "nativeShareDesc": "Öffnet das Teilen-Menü oder kopiert den offiziellen Link",
+    "shareBtn": "Teilen",
+    "diffLabel": "Schwierigkeit",
+    "langLabel": "Sprache",
+    "copiedFallback": "Wähle den Link unten aus und kopiere ihn.",
+    "errorEscapeMsg": "Ein unerwarteter Fehler ist aufgetreten. Neu laden oder Einstellungen zurücksetzen.",
+    "errorReload": "Neu laden",
+    "errorReset": "Zurücksetzen"
   },
   "it": {
     "name": "Italiano",
@@ -3341,7 +3568,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "Copiato!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -3407,7 +3634,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Condividi questa app",
+    "nativeShareDesc": "Apre il menu di condivisione o copia il link ufficiale",
+    "shareBtn": "Condividi",
+    "diffLabel": "Difficoltà",
+    "langLabel": "Lingua",
+    "copiedFallback": "Seleziona e copia il link qui sotto.",
+    "errorEscapeMsg": "Si è verificato un errore imprevisto. Ricarica o ripristina le impostazioni.",
+    "errorReload": "Ricarica",
+    "errorReset": "Ripristina"
   },
   "ru": {
     "name": "Русский",
@@ -3543,7 +3779,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "Скопировано!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -3609,7 +3845,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Поделиться приложением",
+    "nativeShareDesc": "Открывает меню отправки или копирует чистую официальную ссылку",
+    "shareBtn": "Поделиться",
+    "diffLabel": "Сложность",
+    "langLabel": "Язык",
+    "copiedFallback": "Выделите и скопируйте ссылку ниже.",
+    "errorEscapeMsg": "Произошла непредвиденная ошибка. Можно перезагрузить или сбросить настройки.",
+    "errorReload": "Перезагрузить",
+    "errorReset": "Сбросить настройки"
   },
   "tr": {
     "name": "Türkçe",
@@ -3745,7 +3990,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "Kopyalandı!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -3811,7 +4056,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Bu uygulamayı paylaş",
+    "nativeShareDesc": "Sistem paylaşım menüsünü açar veya resmi bağlantıyı kopyalar",
+    "shareBtn": "Paylaş",
+    "diffLabel": "Zorluk",
+    "langLabel": "Dil",
+    "copiedFallback": "Aşağıdaki bağlantıyı seçip kopyalayın.",
+    "errorEscapeMsg": "Beklenmeyen bir hata oluştu. Yeniden yükleyebilir veya ayarları sıfırlayabilirsiniz.",
+    "errorReload": "Yeniden yükle",
+    "errorReset": "Ayarları sıfırla"
   },
   "ar": {
     "name": "العربية",
@@ -3947,7 +4201,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "تم النسخ!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -4013,7 +4267,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "مشاركة هذا التطبيق",
+    "nativeShareDesc": "يفتح قائمة المشاركة أو ينسخ الرابط الرسمي النظيف",
+    "shareBtn": "مشاركة",
+    "diffLabel": "الصعوبة",
+    "langLabel": "اللغة",
+    "copiedFallback": "حدّد الرابط أدناه وانسخه.",
+    "errorEscapeMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "errorReload": "إعادة التحميل",
+    "errorReset": "إعادة الضبط"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4149,7 +4412,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "कॉपी हो गया!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -4215,7 +4478,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "इस ऐप को साझा करें",
+    "nativeShareDesc": "सिस्टम शेयर खोलता है या स्वच्छ आधिकारिक लिंक कॉपी करता है",
+    "shareBtn": "साझा करें",
+    "diffLabel": "कठिनाई",
+    "langLabel": "भाषा",
+    "copiedFallback": "नीचे दिए गए लिंक को चुनकर कॉपी करें।",
+    "errorEscapeMsg": "एक अप्रत्याशित त्रुटि हुई। आप रीलोड या सेटिंग्स रीसेट कर सकते हैं।",
+    "errorReload": "रीलोड करें",
+    "errorReset": "सेटिंग्स रीसेट करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -4351,7 +4623,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "কপি হয়েছে!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -4417,7 +4689,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "এই অ্যাপটি শেয়ার করুন",
+    "nativeShareDesc": "সিস্টেম শেয়ার খোলে বা পরিষ্কার অফিশিয়াল লিঙ্ক কপি করে",
+    "shareBtn": "শেয়ার",
+    "diffLabel": "কঠিনতা",
+    "langLabel": "ভাষা",
+    "copiedFallback": "নিচের লিঙ্কটি নির্বাচন করে কপি করুন।",
+    "errorEscapeMsg": "একটি অপ্রত্যাশিত ত্রুটি হয়েছে। রিলোড বা সেটিংস রিসেট করতে পারেন।",
+    "errorReload": "রিলোড",
+    "errorReset": "রিসেট করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4553,7 +4834,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "Disalin!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -4619,7 +4900,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Bagikan aplikasi ini",
+    "nativeShareDesc": "Membuka menu berbagi sistem atau menyalin tautan resmi",
+    "shareBtn": "Bagikan",
+    "diffLabel": "Kesulitan",
+    "langLabel": "Bahasa",
+    "copiedFallback": "Pilih dan salin tautan di bawah.",
+    "errorEscapeMsg": "Terjadi kesalahan tak terduga. Anda dapat memuat ulang atau mereset setelan.",
+    "errorReload": "Muat ulang",
+    "errorReset": "Reset setelan"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4755,7 +5045,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "Đã sao chép!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -4821,7 +5111,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "Chia sẻ ứng dụng này",
+    "nativeShareDesc": "Mở menu chia sẻ hệ thống hoặc sao chép liên kết chính thức",
+    "shareBtn": "Chia sẻ",
+    "diffLabel": "Độ khó",
+    "langLabel": "Ngôn ngữ",
+    "copiedFallback": "Chọn và sao chép liên kết bên dưới.",
+    "errorEscapeMsg": "Đã xảy ra lỗi không mong muốn. Bạn có thể tải lại hoặc đặt lại cài đặt.",
+    "errorReload": "Tải lại",
+    "errorReset": "Đặt lại cài đặt"
   },
   "th": {
     "name": "ไทย",
@@ -4957,7 +5256,7 @@ const messages = {
     "importToStudy": "Study replay",
     "importToSetup": "Edit in setup",
     "importFailed": "Could not parse notation or board code.",
-    "copiedToast": "Copied!",
+    "copiedToast": "คัดลอกแล้ว!",
     "downloadedToast": "Downloaded!",
     "qrCaption": "Scan to open this exact board on another device.",
     "moveEmpty": "No moves yet.",
@@ -5023,7 +5322,16 @@ const messages = {
     "helpPlay": "<strong>How to play:</strong> 24 intersections, 9 stones each. <b>1. Placement</b>: place stones on empty points. <b>2. Movement</b>: slide along lines to adjacent points. <b>3. Flying</b> (optional): at 3 stones, fly to any empty point. Form a <b>Mill</b> (3 in a row) to remove an opponent stone not in a mill (or any stone if all are in mills). Reduce the opponent to 2 stones or block all moves to win.",
     "helpTools": "<strong>Controls:</strong> Click any move in history to inspect or branch. Use <b>Undo / Forward</b>, <b>Evaluate</b> (top moves + win rate), <b>Modes</b> for rule variants (flying on/off, 50 plies / 100 plies), Study library, Endgame setup, and P2P online rooms.",
     "helpLevels": "<strong>6 AI Levels:</strong> Powered by a 24-bit Bitboard + Zobrist TT + PVS engine. Lv.1–2 are beginner-friendly; Lv.3–6 never miss 1-move mills; Lv.4–6 are 100% deterministic.",
-    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown."
+    "helpEvalNote": "<strong>Evaluation note:</strong> In single-player mode, <b>Evaluate</b> reflects expected win rate against the selected AI level while still warning of blunders. When a forced win/loss is solved, exact distance (Win+N / Loss-N) is shown.",
+    "nativeShareTitle": "แชร์แอปนี้",
+    "nativeShareDesc": "เปิดเมนูแชร์ของระบบหรือคัดลอกลิงก์ทางการที่สะอาด",
+    "shareBtn": "แชร์",
+    "diffLabel": "ระดับความยาก",
+    "langLabel": "ภาษา",
+    "copiedFallback": "เลือกและคัดลอกลิงก์ด้านล่าง",
+    "errorEscapeMsg": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
+    "errorReload": "โหลดใหม่",
+    "errorReset": "รีเซ็ตการตั้งค่า"
   }
 };
 
@@ -8361,8 +8669,20 @@ if (typeof module !== 'undefined' && module.exports) {
   const STORAGE_KEY = 'nmm:state:v1';
   const LANG_KEY = 'nmm:lang';
   const SOUND_KEY = 'nmm:sound';
+  const SCHEMA_VERSION = 1;
 
   const $ = id => document.getElementById(id);
+
+  // Safe storage wrappers (direct getItem/setItem/removeItem calls for archive isolation)
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function storageSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch { return false; }
+  }
+  function storageRemove(key) {
+    try { localStorage.removeItem(key); return true; } catch { return false; }
+  }
 
   // App State
   let lang = 'en';
@@ -8413,6 +8733,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
   let pendingUrlImport = null;
   let toastTimer = null;
+  let toastFadeTimer = null;
+  let errorEscapeShown = false;
 
   // Helpers
   function t(key, vars) {
@@ -8478,6 +8800,9 @@ if (typeof module !== 'undefined' && module.exports) {
   function showToast(msg) {
     const el = $('appToast');
     if (!el) return;
+    if (toastTimer) clearTimeout(toastTimer);
+    if (toastFadeTimer) clearTimeout(toastFadeTimer);
+    el.classList.remove('toast-fading');
     el.textContent = msg;
     try {
       if (typeof el.showPopover === 'function') {
@@ -8488,15 +8813,26 @@ if (typeof module !== 'undefined' && module.exports) {
     } catch {
       el.hidden = false;
     }
-    if (toastTimer) clearTimeout(toastTimer);
+    toastFadeTimer = setTimeout(() => {
+      el.classList.add('toast-fading');
+    }, 1580);
     toastTimer = setTimeout(() => {
+      el.classList.remove('toast-fading');
       try {
         if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) el.hidePopover();
         else el.hidden = true;
       } catch {
         el.hidden = true;
       }
-    }, 2200);
+    }, 1800);
+  }
+
+  function showErrorEscape() {
+    if (errorEscapeShown) return;
+    const bar = $('errorEscape');
+    if (!bar) return;
+    errorEscapeShown = true;
+    bar.hidden = false;
   }
 
   async function copyText(text, label) {
@@ -8507,12 +8843,42 @@ if (typeof module !== 'undefined' && module.exports) {
         return true;
       }
     } catch { /* fallback below */ }
+    const input = $('copyFallbackInput');
     $('copyFallbackLabel').textContent = label || '';
-    $('copyFallbackInput').value = text;
+    input.value = text;
     $('copyFallbackRow').hidden = false;
-    $('copyFallbackInput').select();
-    showToast(t('copiedToast'));
-    return false;
+    let copied = false;
+    try {
+      input.select();
+      copied = typeof document.execCommand === 'function' && document.execCommand('copy');
+    } catch { /* manual select remains available */ }
+    showToast(copied ? t('copiedToast') : t('copiedFallback'));
+    return copied;
+  }
+
+  function buildCleanAppUrl() {
+    if (location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+      return CFG.publicUrl;
+    }
+    return location.origin + location.pathname;
+  }
+
+  async function handleNativeShare() {
+    const url = buildCleanAppUrl();
+    const shareData = {
+      title: t('appTitle'),
+      text: t('appTitle') + ' — ' + CFG.shortUrlLabel,
+      url
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyText(url, t('nativeShareTitle'));
   }
 
   function renderQrInto(boxEl, url) {
@@ -8548,32 +8914,34 @@ if (typeof module !== 'undefined' && module.exports) {
   // Persistence
   function saveLocal() {
     if (mode === 'online' || mode === 'spectate') return;
-    try {
-      const payload = {
-        level,
-        humanSide,
-        rules,
-        initialFen: E.toFen(initialBoard),
-        moves: history.slice(1).map(h => h.notation),
-        viewPly
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch { /* ignore quota */ }
+    const payload = {
+      schemaVersion: SCHEMA_VERSION,
+      level,
+      humanSide,
+      rules,
+      initialFen: E.toFen(initialBoard),
+      moves: history.slice(1).map(h => h.notation),
+      viewPly
+    };
+    storageSet(STORAGE_KEY, JSON.stringify(payload));
   }
 
   function loadLocal() {
     try {
-      const rawLang = localStorage.getItem(LANG_KEY);
+      const rawLang = storageGet(LANG_KEY);
       if (rawLang && (rawLang === 'auto' || messages[rawLang])) langPref = rawLang;
-      const rawSound = localStorage.getItem(SOUND_KEY);
+      const rawSound = storageGet(SOUND_KEY);
       if (rawSound === '0') soundOn = false;
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = storageGet(STORAGE_KEY);
       if (!raw) return;
       const d = JSON.parse(raw);
-      if (d.level >= 1 && d.level <= 6) level = Number(d.level);
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return;
+      if (typeof d.schemaVersion === 'number' && d.schemaVersion > SCHEMA_VERSION) return;
+      const parsedLv = Number(d.level);
+      if (Number.isInteger(parsedLv) && parsedLv >= 1 && parsedLv <= 6) level = parsedLv;
       if (d.humanSide === 'w' || d.humanSide === 'b') humanSide = d.humanSide;
-      if (d.rules) rules = E.normalizeRules(d.rules);
-      const init = d.initialFen ? E.fromFen(d.initialFen) : E.initialState(rules);
+      if (d.rules && typeof d.rules === 'object') rules = E.normalizeRules(d.rules);
+      const init = typeof d.initialFen === 'string' ? E.fromFen(d.initialFen) : E.initialState(rules);
       if (init) {
         initialBoard = init;
         rules = E.normalizeRules(init.rules);
@@ -8581,15 +8949,19 @@ if (typeof module !== 'undefined' && module.exports) {
         let cur = E.cloneState(init);
         if (Array.isArray(d.moves)) {
           for (const ms of d.moves) {
+            if (typeof ms !== 'string') break;
             const mv = E.parseMove(ms);
             if (!mv || !E.isLegalMove(cur, mv)) break;
             cur = E.applyMove(cur, mv);
             history.push({ state: cur, move: mv, notation: E.formatMove(mv) });
           }
         }
-        viewPly = Math.max(0, Math.min(history.length - 1, Number(d.viewPly) || history.length - 1));
+        const savedPly = Number(d.viewPly);
+        viewPly = Number.isFinite(savedPly)
+          ? Math.max(0, Math.min(history.length - 1, Math.trunc(savedPly)))
+          : history.length - 1;
       }
-    } catch { /* ignore corrupt storage */ }
+    } catch { /* degrade safely on corrupt storage */ }
   }
 
   // I18n
@@ -8643,6 +9015,12 @@ if (typeof module !== 'undefined' && module.exports) {
 
     $('studySearch').placeholder = t('studySearchPlaceholder');
     $('soundToggle').checked = soundOn;
+    $('quickShareBtn').setAttribute('aria-label', t('shareBtn'));
+    $('quickShareBtn').title = t('shareBtn');
+    $('help').setAttribute('aria-label', t('help'));
+    $('help').title = t('help');
+    $('levelSelect').setAttribute('aria-label', t('diffLabel'));
+    $('language').setAttribute('aria-label', t('langLabel'));
     if (typeof RELEASE !== 'undefined') {
       $('version').textContent = RELEASE;
       const av = $('activeVersion');
@@ -8710,14 +9088,14 @@ if (typeof module !== 'undefined' && module.exports) {
     for (let i = 0; i < 7; i++) {
       const tx = svgEl('text', {
         x: pad + i * step, y: 446,
-        'text-anchor': 'middle', fill: '#6c5c48', 'font-size': 13, 'font-weight': 600
+        'text-anchor': 'middle', fill: '#514434', 'font-size': 13, 'font-weight': 600
       });
       tx.textContent = files[i];
       svg.appendChild(tx);
 
       const ty = svgEl('text', {
         x: 20, y: pad + i * step + 5,
-        'text-anchor': 'middle', fill: '#6c5c48', 'font-size': 13, 'font-weight': 600
+        'text-anchor': 'middle', fill: '#514434', 'font-size': 13, 'font-weight': 600
       });
       ty.textContent = String(7 - i);
       svg.appendChild(ty);
@@ -8836,12 +9214,18 @@ if (typeof module !== 'undefined' && module.exports) {
         }));
       }
 
-      // Transparent large hit target for mobile touch ergonomics
+      // Transparent large hit target for mobile touch ergonomics & keyboard access
       const hit = svgEl('circle', {
         cx: x, cy: y, r: 26, fill: 'transparent', class: 'pt-hit',
-        'data-sq': sq, role: 'button', 'aria-label': E.COORDS[sq]
+        'data-sq': sq, role: 'button', tabindex: '0', 'aria-label': E.COORDS[sq]
       });
       hit.addEventListener('click', () => handleSquareClick(sq));
+      hit.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleSquareClick(sq);
+        }
+      });
       svg.appendChild(hit);
     }
   }
@@ -8900,7 +9284,7 @@ if (typeof module !== 'undefined' && module.exports) {
       });
       log.appendChild(chip);
     }
-    log.scrollTop = log.scrollHeight;
+    if (viewPly === history.length - 1) log.scrollTop = log.scrollHeight;
   }
 
   function renderStatus() {
@@ -9550,7 +9934,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function wireEvents() {
     $('language').addEventListener('change', (e) => {
       langPref = e.target.value;
-      try { localStorage.setItem(LANG_KEY, langPref); } catch {}
+      storageSet(LANG_KEY, langPref);
       applyTranslations();
     });
 
@@ -9563,7 +9947,7 @@ if (typeof module !== 'undefined' && module.exports) {
     $('help').addEventListener('click', () => $('helpDialog').showModal());
     $('soundToggle').addEventListener('change', (e) => {
       soundOn = e.target.checked;
-      try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch {}
+      storageSet(SOUND_KEY, soundOn ? '1' : '0');
     });
 
     $('copySettingsUrlBtn').addEventListener('click', () => {
@@ -9824,6 +10208,7 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     // IO / Share Dialog
+    $('nativeShareBtn').addEventListener('click', handleNativeShare);
     $('showQrBtn').addEventListener('click', () => {
       const url = buildShareUrl(currentState());
       renderQrInto($('qrBox'), url);
@@ -10039,6 +10424,36 @@ if (typeof module !== 'undefined' && module.exports) {
         startNewGame(st, 'solo');
       }
     });
+
+    // Global error escape hatch buttons
+    $('errorReloadBtn').addEventListener('click', () => { window.history.go(0); });
+    $('errorResetBtn').addEventListener('click', () => {
+      storageRemove(STORAGE_KEY);
+      storageRemove(LANG_KEY);
+      storageRemove(SOUND_KEY);
+      window.history.go(0);
+    });
+    $('errorDismissBtn').addEventListener('click', () => {
+      $('errorEscape').hidden = true;
+    });
+
+    // Backdrop click closes dialogs safely
+    for (const dlg of document.querySelectorAll('dialog')) {
+      dlg.addEventListener('click', (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+    }
+
+    // Unified keyboard shortcut: '?' opens Help (Esc closes dialog natively; Ctrl/Cmd+S in download.js)
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+      if (e.key === '?' && !document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        $('helpDialog').showModal();
+      }
+    });
   }
 
   function handleUrlParams() {
@@ -10071,6 +10486,19 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     }
   }
+
+  // Global error escape hatch
+  window.addEventListener('error', (e) => {
+    const msg = e && e.message ? String(e.message) : '';
+    if (/ResizeObserver loop/i.test(msg)) return;
+    showErrorEscape();
+  });
+  window.addEventListener('unhandledrejection', () => {
+    showErrorEscape();
+  });
+
+  // Expose safe update guard for site.js
+  window.__nmmCanUpdate = () => mode !== 'online' && mode !== 'spectate' && viewPly === 0 && !aiBusy;
 
   // Boot
   loadLocal();
