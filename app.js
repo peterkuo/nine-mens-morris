@@ -71,6 +71,12 @@
   let pvpRules = PvP.defaultRules();
   let pvpPendingReq = null; // { kind: 'undo'|'draw'|'rules', payload }
   let pvpEndedMsg = '';
+  let pvpUndoPending = false;
+  let pvpUndoTimer = null;
+
+  // Draft selections for #newGameDialog (applied only on confirm)
+  let draftSide = 'w';
+  let draftRules = E.normalizeRules({ flying: true, drawLimit: 50 });
 
   let pendingUrlImport = null;
   let toastTimer = null;
@@ -247,19 +253,20 @@
     const hash = new URLSearchParams();
     hash.set('fen', E.toFen(stateObj || currentState()));
     hash.set('level', String(level));
-    hash.set('fly', (stateObj || currentState()).rules.flying ? '1' : '0');
-    hash.set('draw', String((stateObj || currentState()).rules.drawLimit));
     return base + q + '#' + hash.toString();
   }
 
   // Persistence
   function saveLocal() {
     if (mode === 'online' || mode === 'spectate') return;
+    const savedMode = mode === 'local' ? 'local' : 'solo';
     const payload = {
       schemaVersion: SCHEMA_VERSION,
+      mode: savedMode,
       level,
       humanSide,
       rules,
+      pvpRules: savedMode === 'local' ? pvpRules : undefined,
       initialFen: E.toFen(initialBoard),
       moves: history.slice(1).map(h => h.notation),
       viewPly
@@ -278,6 +285,12 @@
       const d = JSON.parse(raw);
       if (!d || typeof d !== 'object' || Array.isArray(d)) return;
       if (typeof d.schemaVersion === 'number' && d.schemaVersion > SCHEMA_VERSION) return;
+      if (d.mode === 'local') {
+        mode = 'local';
+        if (d.pvpRules && typeof d.pvpRules === 'object') pvpRules = PvP.normalizeRules(d.pvpRules);
+      } else {
+        mode = 'solo';
+      }
       const parsedLv = Number(d.level);
       if (Number.isInteger(parsedLv) && parsedLv >= 1 && parsedLv <= 6) level = parsedLv;
       if (d.humanSide === 'w' || d.humanSide === 'b') humanSide = d.humanSide;
@@ -640,7 +653,7 @@
     $('pvpRulesBtn').hidden = (mode !== 'online');
     if (mode === 'online' || mode === 'spectate') {
       const sp = pvpSession ? pvpSession.spectatorCount() : 0;
-      $('pvpRoomBadge').textContent = `#${pvpRoomCode}` + (sp > 0 ? ` · 👁${sp}` : '');
+      $('pvpRoomBadge').textContent = `#${pvpRoomCode}` + (sp > 0 ? ` · ${t('pvpSpectators', { n: sp })}` : '');
     }
 
     $('playBar').hidden = (mode === 'setup' || mode === 'study');
@@ -696,7 +709,7 @@
 
     // Controls enabled/disabled
     const canUndo = mode === 'online'
-      ? (pvpRules.undo === 'consent' && viewPly > 0 && !pvpEndedMsg)
+      ? (pvpRules.undo === 'consent' && viewPly > 0 && !pvpEndedMsg && !pvpUndoPending)
       : (mode !== 'spectate' && viewPly > 0);
     const canRedo = (mode === 'solo' || mode === 'local') && viewPly < history.length - 1;
     $('undoBtn').disabled = !canUndo;
@@ -710,6 +723,9 @@
     $('evalBtn').disabled = !evalAllowed || mode === 'spectate';
     $('evalBtn').setAttribute('aria-pressed', evalOn ? 'true' : 'false');
     $('studyEvalBtn').setAttribute('aria-pressed', evalOn ? 'true' : 'false');
+    const showEvalProfile = evalOn && evalAllowed && mode !== 'online' && mode !== 'spectate';
+    $('evalProfileSelect').hidden = !showEvalProfile;
+    $('evalSlot').classList.toggle('eval-collapsed', !showEvalProfile);
 
     // Eval summary box
     const evBox = $('evalSummary');
@@ -736,17 +752,20 @@
   }
 
   function syncRuleButtons() {
-    for (const [onId, offId, d50Id, d100Id] of [
-      ['optFlyOn', 'optFlyOff', 'optDraw50', 'optDraw100'],
-      ['modeFlyOn', 'modeFlyOff', 'modeDraw50', 'modeDraw100']
-    ]) {
-      $(onId).setAttribute('aria-pressed', rules.flying ? 'true' : 'false');
-      $(offId).setAttribute('aria-pressed', rules.flying ? 'false' : 'true');
-      $(d50Id).setAttribute('aria-pressed', rules.drawLimit === 50 ? 'true' : 'false');
-      $(d100Id).setAttribute('aria-pressed', rules.drawLimit === 100 ? 'true' : 'false');
-    }
-    $('optSideWhite').setAttribute('aria-pressed', humanSide === 'w' ? 'true' : 'false');
-    $('optSideBlack').setAttribute('aria-pressed', humanSide === 'b' ? 'true' : 'false');
+    $('modeFlyOn').setAttribute('aria-pressed', rules.flying ? 'true' : 'false');
+    $('modeFlyOff').setAttribute('aria-pressed', rules.flying ? 'false' : 'true');
+    $('modeDraw50').setAttribute('aria-pressed', rules.drawLimit === 50 ? 'true' : 'false');
+    $('modeDraw100').setAttribute('aria-pressed', rules.drawLimit === 100 ? 'true' : 'false');
+    $('restartEndgameBtn').hidden = (E.toFen(initialBoard) === E.toFen(E.initialState(initialBoard.rules)));
+  }
+
+  function syncNewGameDialogButtons() {
+    $('optSideWhite').setAttribute('aria-pressed', draftSide === 'w' ? 'true' : 'false');
+    $('optSideBlack').setAttribute('aria-pressed', draftSide === 'b' ? 'true' : 'false');
+    $('optFlyOn').setAttribute('aria-pressed', draftRules.flying ? 'true' : 'false');
+    $('optFlyOff').setAttribute('aria-pressed', draftRules.flying ? 'false' : 'true');
+    $('optDraw50').setAttribute('aria-pressed', draftRules.drawLimit === 50 ? 'true' : 'false');
+    $('optDraw100').setAttribute('aria-pressed', draftRules.drawLimit === 100 ? 'true' : 'false');
     $('restartEndgameBtn').hidden = (E.toFen(initialBoard) === E.toFen(E.initialState(initialBoard.rules)));
   }
 
@@ -779,6 +798,7 @@
     selectedSq = -1;
     pendingCapture = null;
     lastEval = null;
+    clearPvpUndoPending();
     playClick(move.capture >= 0 ? 'capture' : 'move');
 
     if (mode === 'online' && !fromRemote && pvpSession) {
@@ -857,6 +877,12 @@
       if (caps.includes(sq)) {
         commitMove({ from: pendingCapture.from, to: pendingCapture.to, capture: sq });
       } else {
+        const oppMask = st.turn === 'w' ? st.blackMask : st.whiteMask;
+        if (oppMask & (1 << sq)) {
+          // Clicked a protected opponent stone inside a mill: explain and keep pending capture
+          showToast(t('captureProtectedToast'));
+          return;
+        }
         // Cancel pending capture on clicking elsewhere
         pendingCapture = null;
         renderAll();
@@ -1133,9 +1159,21 @@
   }
 
   // P2P Online helpers
+  function clearPvpUndoPending() {
+    pvpUndoPending = false;
+    if (pvpUndoTimer) { clearTimeout(pvpUndoTimer); pvpUndoTimer = null; }
+  }
+
+  function syncPvpActivePanel() {
+    $('pvpActiveInfo').textContent = `#${pvpRoomCode} (${sideName(pvpMySide)})`;
+    $('pvpMidUndo').value = pvpRules.undo;
+    $('pvpMidAssist').value = pvpRules.assist;
+  }
+
   function closePvpSession() {
     if (pvpSession) { pvpSession.close(); pvpSession = null; }
     pvpPendingReq = null;
+    clearPvpUndoPending();
     $('pvpConsentBanner').hidden = true;
     $('exportRoomBox').hidden = true;
   }
@@ -1146,6 +1184,7 @@
 
     if (msg.t === 'hello') {
       if (msg.matchId) pvpGuard.reset(msg.matchId);
+      if (Number.isInteger(msg.seq) && msg.seq > 0) pvpGuard.setSeq(msg.seq);
       pvpRules = PvP.normalizeRules(msg.rules);
       rules = E.normalizeRules({ flying: pvpRules.flying, drawLimit: pvpRules.drawLimit });
       pvpMySide = msg.guestSide || 'b';
@@ -1154,6 +1193,7 @@
       history = [{ state: E.cloneState(initialBoard), move: null, notation: '' }];
       viewPly = 0;
       pvpEndedMsg = '';
+      clearPvpUndoPending();
       if (msg.role === 'spectate') mode = 'spectate';
       else mode = 'online';
       $('pvpDialog').close();
@@ -1163,24 +1203,30 @@
       commitMove(msg.move, true);
     } else if (msg.t === 'resign') {
       pvpEndedMsg = t('pvpResigned', { side: sideName(msg.side || E.opponent(pvpMySide)) });
+      clearPvpUndoPending();
       renderAll();
     } else if (msg.t === 'req-undo') {
       pvpPendingReq = { kind: 'undo' };
       $('pvpConsentText').textContent = t('pvpReqUndo');
       $('pvpConsentBanner').hidden = false;
     } else if (msg.t === 'ack-undo') {
+      clearPvpUndoPending();
       if (viewPly > 0) {
         history.pop();
         viewPly = history.length - 1;
-        pvpGuard.setSeq(Math.max(0, pvpGuard.getLastSeq() - 1));
+        pvpGuard.rollbackSeq(pvpGuard.getLastSeq() - 1);
         renderAll();
       }
+    } else if (msg.t === 'decline-undo') {
+      clearPvpUndoPending();
+      renderStatus();
     } else if (msg.t === 'req-draw') {
       pvpPendingReq = { kind: 'draw' };
       $('pvpConsentText').textContent = t('pvpReqDraw');
       $('pvpConsentBanner').hidden = false;
     } else if (msg.t === 'ack-draw') {
       pvpEndedMsg = t('pvpDrawAgreed');
+      clearPvpUndoPending();
       renderAll();
     } else if (msg.t === 'req-rules') {
       pvpPendingReq = { kind: 'rules', payload: msg.rules };
@@ -1193,6 +1239,7 @@
     } else if (msg.t === 'rematch-ok') {
       pvpGuard.reset(msg.matchId || ('m' + Date.now()));
       pvpEndedMsg = '';
+      clearPvpUndoPending();
       initialBoard = E.initialState(rules);
       history = [{ state: E.cloneState(initialBoard), move: null, notation: '' }];
       viewPly = 0;
@@ -1248,6 +1295,7 @@
             t: 'hello',
             role: 'spectate',
             matchId: pvpGuard.getMatchId(),
+            seq: pvpGuard.getLastSeq(),
             rules: pvpRules,
             fen: E.toFen(history[viewPly].state)
           });
@@ -1304,8 +1352,17 @@
 
     $('undoBtn').addEventListener('click', () => {
       if (mode === 'online' && pvpSession) {
+        if (pvpUndoPending) return;
+        pvpUndoPending = true;
+        if (pvpUndoTimer) clearTimeout(pvpUndoTimer);
+        pvpUndoTimer = setTimeout(() => {
+          pvpUndoPending = false;
+          pvpUndoTimer = null;
+          renderStatus();
+        }, 10000);
         pvpSession.send({ t: 'req-undo', matchId: pvpGuard.getMatchId() });
-        showToast(t('pvpReqUndo'));
+        renderStatus();
+        showToast(t('pvpUndoWaiting'));
         return;
       }
       cancelAi();
@@ -1370,11 +1427,17 @@
 
     // New Game & Rule Variant Toggles
     $('newGameQuickBtn').addEventListener('click', () => {
-      syncRuleButtons();
+      draftSide = humanSide;
+      draftRules = E.normalizeRules(rules);
+      syncNewGameDialogButtons();
       $('newGameDialog').showModal();
     });
-    $('optSideWhite').addEventListener('click', () => { humanSide = 'w'; syncRuleButtons(); });
-    $('optSideBlack').addEventListener('click', () => { humanSide = 'b'; syncRuleButtons(); });
+    $('optSideWhite').addEventListener('click', () => { draftSide = 'w'; syncNewGameDialogButtons(); });
+    $('optSideBlack').addEventListener('click', () => { draftSide = 'b'; syncNewGameDialogButtons(); });
+    $('optFlyOn').addEventListener('click', () => { draftRules = E.normalizeRules({ ...draftRules, flying: true }); syncNewGameDialogButtons(); });
+    $('optFlyOff').addEventListener('click', () => { draftRules = E.normalizeRules({ ...draftRules, flying: false }); syncNewGameDialogButtons(); });
+    $('optDraw50').addEventListener('click', () => { draftRules = E.normalizeRules({ ...draftRules, drawLimit: 50 }); syncNewGameDialogButtons(); });
+    $('optDraw100').addEventListener('click', () => { draftRules = E.normalizeRules({ ...draftRules, drawLimit: 100 }); syncNewGameDialogButtons(); });
 
     const setFly = (val) => {
       rules = E.normalizeRules({ ...rules, flying: val });
@@ -1382,6 +1445,7 @@
         initialBoard.rules = { ...rules };
         history[0].state.rules = { ...rules };
       }
+      saveLocal();
       syncRuleButtons();
       renderStatus();
     };
@@ -1391,25 +1455,28 @@
         initialBoard.rules = { ...rules };
         history[0].state.rules = { ...rules };
       }
+      saveLocal();
       syncRuleButtons();
       renderStatus();
     };
-    $('optFlyOn').addEventListener('click', () => setFly(true));
-    $('optFlyOff').addEventListener('click', () => setFly(false));
     $('modeFlyOn').addEventListener('click', () => setFly(true));
     $('modeFlyOff').addEventListener('click', () => setFly(false));
-    $('optDraw50').addEventListener('click', () => setDraw(50));
-    $('optDraw100').addEventListener('click', () => setDraw(100));
     $('modeDraw50').addEventListener('click', () => setDraw(50));
     $('modeDraw100').addEventListener('click', () => setDraw(100));
 
     $('newGameBtn').addEventListener('click', () => {
+      humanSide = draftSide;
+      rules = E.normalizeRules(draftRules);
       $('newGameDialog').close();
       startNewGame(null, mode === 'local' ? 'local' : 'solo');
     });
     $('restartEndgameBtn').addEventListener('click', () => {
+      humanSide = draftSide;
+      rules = E.normalizeRules(draftRules);
+      const restarted = E.cloneState(initialBoard);
+      restarted.rules = E.normalizeRules(draftRules);
       $('newGameDialog').close();
-      startNewGame(initialBoard, mode === 'local' ? 'local' : 'solo');
+      startNewGame(restarted, mode === 'local' ? 'local' : 'solo');
     });
 
     // Modes Dialog
@@ -1425,14 +1492,13 @@
       $('gameDialog').close();
       $('pvpLobbyPanel').hidden = (mode === 'online');
       $('pvpActivePanel').hidden = (mode !== 'online');
+      if (mode === 'online') syncPvpActivePanel();
       $('pvpDialog').showModal();
     });
     $('pvpRulesBtn').addEventListener('click', () => {
       $('pvpLobbyPanel').hidden = true;
       $('pvpActivePanel').hidden = false;
-      $('pvpActiveInfo').textContent = `#${pvpRoomCode} (${sideName(pvpMySide)})`;
-      $('pvpMidUndo').value = pvpRules.undo;
-      $('pvpMidAssist').value = pvpRules.assist;
+      syncPvpActivePanel();
       $('pvpDialog').showModal();
     });
     $('studyLibraryBtn').addEventListener('click', () => {
@@ -1461,18 +1527,22 @@
       setupState.rules.flying = !setupState.rules.flying;
       renderAll();
     });
-    $('setupWHand').addEventListener('change', (e) => {
+    const syncSetupWHand = (e) => {
       const v = Math.max(0, Math.min(9 - E.popcount(setupState.whiteMask), parseInt(e.target.value, 10) || 0));
       setupState.whiteHand = v;
-      e.target.value = String(v);
+      if (e.type === 'change') e.target.value = String(v);
       renderAll();
-    });
-    $('setupBHand').addEventListener('change', (e) => {
+    };
+    const syncSetupBHand = (e) => {
       const v = Math.max(0, Math.min(9 - E.popcount(setupState.blackMask), parseInt(e.target.value, 10) || 0));
       setupState.blackHand = v;
-      e.target.value = String(v);
+      if (e.type === 'change') e.target.value = String(v);
       renderAll();
-    });
+    };
+    $('setupWHand').addEventListener('input', syncSetupWHand);
+    $('setupWHand').addEventListener('change', syncSetupWHand);
+    $('setupBHand').addEventListener('input', syncSetupBHand);
+    $('setupBHand').addEventListener('change', syncSetupBHand);
     $('setupClearBtn').addEventListener('click', () => {
       setupState.whiteMask = 0;
       setupState.blackMask = 0;
@@ -1727,7 +1797,7 @@
         if (viewPly > 0) {
           history.pop();
           viewPly = history.length - 1;
-          pvpGuard.setSeq(Math.max(0, pvpGuard.getLastSeq() - 1));
+          pvpGuard.rollbackSeq(pvpGuard.getLastSeq() - 1);
           renderAll();
         }
       } else if (req.kind === 'draw') {
@@ -1743,6 +1813,9 @@
     });
     $('pvpDeclineBtn').addEventListener('click', () => {
       $('pvpConsentBanner').hidden = true;
+      if (pvpPendingReq && pvpPendingReq.kind === 'undo' && pvpSession) {
+        pvpSession.send({ t: 'decline-undo', matchId: pvpGuard.getMatchId() });
+      }
       pvpPendingReq = null;
     });
 
@@ -1846,4 +1919,11 @@
   wireEvents();
   applyTranslations();
   handleUrlParams();
+  if (mode === 'solo' && !pendingUrlImport && viewPly === history.length - 1) {
+    const st = history[viewPly].state;
+    const res = E.getResult(st, repetitionCountAt(viewPly));
+    if (!res.over && st.turn !== humanSide) {
+      scheduleAiMove();
+    }
+  }
 })();

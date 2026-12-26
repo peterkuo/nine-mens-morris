@@ -2,7 +2,7 @@
 
 ## 目標與使用情境
 - 獨立靜態二人對戰棋類 Web App `nine-mens-morris`（九子直棋），完全對齊 `xiangqi` 介面與 `TWO-PLAYER-GAME-SPEC.md` 棋類實作憲法 10 項核對清單，純 JS 24-bit Bitboard 引擎即達人類天花板（單一輕量版，MIT）。
-- **目前版本**：`v002`（前版 `v001` 已封存至 `history/v001.html`，來源 commit `e9e497aa4b3d024e3dec77ee6294570bdfecb825`）。
+- **目前版本**：`v003`（前版 `v001` 已封存至 `history/v001.html`，來源 commit `e9e497aa4b3d024e3dec77ee6294570bdfecb825`）。
 
 ## 使用者已確認的偏好、專案例外及原因
 - **規則變體全收進 `☰ 模式`（與 `↺ 新一局`）**：剩 3 子飛子（預設開／可關）、無吃子和局門檻（預設 50 半步／可切換 100 半步）。
@@ -66,3 +66,17 @@
 - **正式網址 / Pages**：[https://peterkuo.github.io/nine-mens-morris/](https://peterkuo.github.io/nine-mens-morris/)（`main` / `/` 已啟用）
 - **交付版本**：`v002`（程式提交 `30e28eb55bfe1504de1b17f367d684215013893c`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## v003 評審修繕摘要（2026-12-26｜依 `docs/REVIEW.md`）
+- **P2P 協議與狀態修復**：
+  - `pvp.js` 的 `createProtocolGuard` 新增 `rollbackSeq(n)`（退回 `lastSeq` 並清理 `seenSeqs` 中 `> n` 序號），解決雙人同意悔棋後下一步被 `duplicate` 永久拒收問題；P2P 悔棋請求期間鎖定 `#undoBtn` 防連點並支援拒絕解鎖。
+  - `app.js` 房主對中途觀戰者送出 `hello` 補傳 `seq: pvpGuard.getLastSeq()`，觀戰端接收後同步 `setSeq`，解決中途觀戰者後續著法全部 `out_of_order` 遺失問題。
+  - 統一 `syncPvpActivePanel()` 修復從 `☰ 模式` 進房管理面板資訊空白；`#newGameDialog` 改用暫存草稿狀態避免取消開局污染進行中棋局；`saveLocal`/`loadLocal` 補存與還原 `mode`（含同機雙人）與 `pvpRules`，且重整後輪到 AI 自動續走；`site.js`/`versions.js` 語系查詢補上 `messages.en` 安全 fallback。
+- **手機首屏收斂與 80/20 減法**：
+  - 將 `#language` 移入 `#helpDialog .prefs-box`，手機端 `.topbar` 收斂回單行不折行；`#evalProfileSelect` 預設隱藏、僅於開啟 `◎ 評估` 時展開；移除 `#pvpRoomBadge` 的 `👁` emoji 與按鈕多餘箭頭符號；補齊擺殘局／匯入／P2P 房內所有按鈕 `min-height: 44px`；`#setupWHand`/`#setupBHand` 改即時監聽 `input`＋`change`。
+- **新手防呆與分享減壓**：
+  - 成三吃子誤點受保護敵子時保留 `pendingCapture` 並以 Top Layer Toast 提示成三保護規則；`buildShareUrl()` 移除冗餘 `fly`/`draw` hash 參數讓 QR 更簡潔；`#ioDialog` 進階棋譜匯出與貼上匯入摺疊進 `<details>`，規則文案白話化並同步補齊全部 18 語系。
+- **驗收結果（v003）**：
+  - `node tools/offline.mjs` 重建離線單檔通過。
+  - `node --test tools/verify.mjs tests/audit-differential.mjs tests/audit-invariants.mjs tests/audit-tactics.mjs tests/audit-p2p.mjs`：**32/32 PASS**（新增 P2P 悔棋重放與中途觀戰序號同步整合測試）。
+  - `stability-lint nine-mens-morris`：**0 error(s), 0 warn(s)**；`stability-smoke nine-mens-morris`：**5/5 gates PASS**。

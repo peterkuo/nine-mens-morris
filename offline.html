@@ -137,7 +137,13 @@ select, button, input, textarea {
 }
 
 #language {
-  min-width: 112px;
+  min-width: 128px;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0 10px;
+  cursor: pointer;
 }
 
 #levelSelect {
@@ -360,6 +366,11 @@ select, button, input, textarea {
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 }
 
+.eval-slot.eval-collapsed,
+.eval-slot:has(#evalProfileSelect[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .end-slot {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -461,6 +472,25 @@ select, button, input, textarea {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+}
+
+.setup-actions button,
+.confirm-actions button,
+#pvpActivePanel button {
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 8px 12px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.setup-actions button:hover,
+.confirm-actions button:hover,
+#pvpActivePanel button:hover {
+  background: var(--surface-alt);
 }
 
 .hand-input-row {
@@ -708,12 +738,55 @@ dialog::backdrop {
 }
 
 .export-pair-btns button {
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
   padding: 7px 8px;
   cursor: pointer;
   font-weight: 600;
+}
+
+.io-details {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 4px 10px;
+}
+
+.io-details > summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--ink);
+  list-style: none;
+}
+
+.io-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.io-details > summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-inline-end: 8px;
+  color: var(--accent);
+  transition: transform 140ms ease;
+}
+
+.io-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.io-details-body {
+  padding: 6px 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 textarea#importInput {
@@ -734,9 +807,10 @@ textarea#importInput {
 }
 
 .import-grid button {
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: var(--bg);
+  background: var(--surface);
   padding: 8px 6px;
   font-weight: 600;
   font-size: 0.84rem;
@@ -953,27 +1027,51 @@ footer a { color: var(--accent); }
 @media (max-width: 860px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
   .board-wrap {
     max-width: 100%;
     padding: 6px;
   }
   .topbar {
+    flex-wrap: nowrap;
     gap: 6px;
   }
-  .top-controls {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-  #language {
+  .title-group {
+    flex: 1 1 auto;
     min-width: 0;
-    flex: 1 1 0;
+    flex-wrap: nowrap;
+    gap: 5px;
+    align-items: center;
+  }
+  #appTitle {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .author-tag {
+    display: none;
+  }
+  .top-controls {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 5px;
   }
   #levelSelect {
     min-width: 0;
-    flex: 1 1 0;
+    max-width: 118px;
+    padding: 0 6px;
+    font-size: 0.84rem;
+  }
+  .hand-tray {
+    padding: 4px 10px;
+    min-height: 32px;
+  }
+  .status-bar {
+    padding: 8px 10px;
+    min-height: 52px;
   }
   .study-controls .btn-label {
     display: none;
@@ -1002,7 +1100,6 @@ footer a { color: var(--accent); }
         <select id="levelSelect" aria-label="Difficulty"></select>
         <span id="pvpRoomBadge" class="pvp-badge" hidden></span>
         <button id="pvpRulesBtn" type="button" class="mini-pill" hidden data-text="pvpRulesBtn">Rules</button>
-        <select id="language" aria-label="Language"></select>
         <button id="quickShareBtn" type="button" aria-label="Share" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 5l7 7-7 7"/><path d="M21 12H10a7 7 0 0 0-7 7v1"/>
@@ -1038,8 +1135,8 @@ footer a { color: var(--accent); }
             <span id="ruleTag" class="rule-tag"></span>
           </div>
           <div class="status-right">
-            <button id="resumeAiBtn" type="button" class="mini-pill" hidden data-text="resumeAiFromHere">▶ Let AI move</button>
-            <button id="backToStudyBtn" type="button" class="mini-pill" hidden data-text="backToStudy">↩ Back to study</button>
+            <button id="resumeAiBtn" type="button" class="mini-pill" hidden data-text="resumeAiFromHere">Let AI move</button>
+            <button id="backToStudyBtn" type="button" class="mini-pill" hidden data-text="backToStudy">Back to study</button>
             <span id="statusMeta" dir="ltr"></span>
           </div>
         </div>
@@ -1075,12 +1172,12 @@ footer a { color: var(--accent); }
               <span class="btn-label" data-text="swap">Swap</span>
             </button>
           </div>
-          <div id="evalSlot" class="eval-slot">
+          <div id="evalSlot" class="eval-slot eval-collapsed">
             <button id="evalBtn" type="button" aria-pressed="false">
               <span class="btn-icon" aria-hidden="true">◎</span>
               <span class="btn-label" data-text="evaluate">Evaluate</span>
             </button>
-            <select id="evalProfileSelect" class="eval-mini-sel" aria-label="Evaluation strength">
+            <select id="evalProfileSelect" class="eval-mini-sel" aria-label="Evaluation strength" hidden>
               <option value="fast" data-text="evalFast">Fast</option>
               <option value="deep" data-text="evalDeep">Deep</option>
               <option value="ultra" data-text="evalUltra">Max</option>
@@ -1186,6 +1283,10 @@ footer a { color: var(--accent); }
 
     <section class="help-group prefs-box">
       <h3 data-text="prefsTitle">Preferences</h3>
+      <label class="pref-row">
+        <span data-text="langLabel">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
       <label class="toggle-row">
         <span data-text="soundLabel">Stone click sound</span>
         <input id="soundToggle" type="checkbox" checked>
@@ -1339,38 +1440,45 @@ SOFTWARE.</pre></details>
           <strong data-text="copyEndgameUrl">Copy board link</strong>
           <span data-text="copyEndgameUrlDesc">Opens directly at this position</span>
         </button>
-        <button id="copyPgnBtn" type="button" class="export-card">
-          <strong data-text="copyPgn">Copy notation</strong>
-          <span data-text="copyPgnDesc">Full move list + rules</span>
-        </button>
-        <button id="downloadPgnBtn" type="button" class="export-card">
-          <strong data-text="downloadPgn">Save as .txt</strong>
-          <span data-text="downloadPgnDesc">Download portable notation file</span>
-        </button>
-        <button id="copyFenBtn" type="button" class="export-card export-card-wide">
-          <strong data-text="copyFen">Copy board code</strong>
-          <span data-text="copyFenDesc">Single-line position + rules code</span>
-        </button>
       </div>
       <p id="exportStatus" class="inline-status" role="status"></p>
     </div>
-    <div class="notation-section">
-      <div class="import-head">
-        <h3 data-text="importTitle">Paste or open notation / board code</h3>
-        <label class="file-btn small-btn">
-          <span data-text="loadFile">Open file</span>
-          <input id="importFile" type="file" accept=".txt,.pgn,.fen,text/plain" hidden>
-        </label>
+    <details id="ioAdvancedDetails" class="io-details">
+      <summary data-text="ioAdvancedTitle">Advanced: notation export &amp; import</summary>
+      <div class="io-details-body">
+        <div class="export-grid">
+          <button id="copyPgnBtn" type="button" class="export-card">
+            <strong data-text="copyPgn">Copy notation</strong>
+            <span data-text="copyPgnDesc">Full move list + rules</span>
+          </button>
+          <button id="downloadPgnBtn" type="button" class="export-card">
+            <strong data-text="downloadPgn">Save as .txt</strong>
+            <span data-text="downloadPgnDesc">Download portable notation file</span>
+          </button>
+          <button id="copyFenBtn" type="button" class="export-card export-card-wide">
+            <strong data-text="copyFen">Copy board code</strong>
+            <span data-text="copyFenDesc">Single-line position + rules code</span>
+          </button>
+        </div>
+        <div class="notation-section">
+          <div class="import-head">
+            <h3 data-text="importTitle">Paste or open notation / board code</h3>
+            <label class="file-btn small-btn">
+              <span data-text="loadFile">Open file</span>
+              <input id="importFile" type="file" accept=".txt,.pgn,.fen,text/plain" hidden>
+            </label>
+          </div>
+          <p class="muted" data-text="importHint">Paste a board code or move list below to restore immediately.</p>
+          <textarea id="importInput" rows="4" spellcheck="false" dir="ltr" placeholder="........................ w 9 9 0 1 f1d50"></textarea>
+          <div class="import-grid">
+            <button id="applyImportBtn" type="button" class="primary-btn" data-text="importApply">Play now</button>
+            <button id="importToStudyBtn" type="button" data-text="importToStudy">Study replay</button>
+            <button id="importToSetupBtn" type="button" data-text="importToSetup">Edit in setup</button>
+          </div>
+          <p id="importStatus" class="inline-status" role="status"></p>
+        </div>
       </div>
-      <p class="muted" data-text="importHint">Paste a board code or move list below to restore immediately.</p>
-      <textarea id="importInput" rows="4" spellcheck="false" dir="ltr" placeholder="........................ w 9 9 0 1 f1d50"></textarea>
-      <div class="import-grid">
-        <button id="applyImportBtn" type="button" class="primary-btn" data-text="importApply">Play now</button>
-        <button id="importToStudyBtn" type="button" data-text="importToStudy">Study replay</button>
-        <button id="importToSetupBtn" type="button" data-text="importToSetup">Edit in setup</button>
-      </div>
-      <p id="importStatus" class="inline-status" role="status"></p>
-    </div>
+    </details>
   </dialog>
 
   <!-- QR Code Popup Dialog -->
@@ -1529,7 +1637,7 @@ SOFTWARE.</pre></details>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1601,11 +1709,11 @@ const messages = {
     "ruleDrawLabel": "No-capture draw",
     "ruleOn": "Enabled",
     "ruleOff": "Disabled",
-    "ruleDraw50": "50 plies",
-    "ruleDraw100": "50 turns (100)",
+    "ruleDraw50": "50 moves",
+    "ruleDraw100": "100 moves",
     "ruleTagFlyOn": "Flying On",
     "ruleTagFlyOff": "No Flying",
-    "ruleTagDraw": "No-cap {n}/{lim}",
+    "ruleTagDraw": "No capture {n}/{lim}",
     "soloAiMode": "Single-player vs AI",
     "soloAiDesc": "Play against the 6-level Bitboard engine",
     "pvpMode": "Two-player match",
@@ -1616,8 +1724,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -1744,7 +1852,11 @@ const messages = {
     "copiedFallback": "Select and copy the link below.",
     "errorEscapeMsg": "Something unexpected happened. You can reload or reset saved settings.",
     "errorReload": "Reload",
-    "errorReset": "Reset settings"
+    "errorReset": "Reset settings",
+    "captureProtectedToast": "That stone is in a mill and protected — pick another.",
+    "ioAdvancedTitle": "Advanced: notation export & import",
+    "pvpSpectators": "{n} watching",
+    "pvpUndoWaiting": "Waiting for opponent to approve undo…"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1812,8 +1924,8 @@ const messages = {
     "ruleDrawLabel": "無吃子和局",
     "ruleOn": "開啟",
     "ruleOff": "關閉",
-    "ruleDraw50": "50 半步",
-    "ruleDraw100": "50 回合 (100半步)",
+    "ruleDraw50": "50 步",
+    "ruleDraw100": "100 步",
     "ruleTagFlyOn": "標準含飛子",
     "ruleTagFlyOff": "無飛子變體",
     "ruleTagDraw": "無吃子 {n}/{lim}",
@@ -1827,8 +1939,8 @@ const messages = {
     "endgameDesc": "自由擺盤、設定階段與規則並分享殘局連結",
     "notationTitle": "存／讀棋譜與分享",
     "notationDesc": "匯出、下載或直接貼上棋譜與盤面碼還原",
-    "resumeAiFromHere": "▶ 讓電腦走",
-    "backToStudy": "↩ 回打譜",
+    "resumeAiFromHere": "讓電腦走",
+    "backToStudy": "回打譜",
     "setupErase": "擦除",
     "setupWhiteHand": "白手邊子",
     "setupBlackHand": "黑手邊子",
@@ -1955,7 +2067,11 @@ const messages = {
     "copiedFallback": "請手動選取並複製下方連結。",
     "errorEscapeMsg": "發生未預期的錯誤，可重新載入或重設設定。",
     "errorReload": "重新載入",
-    "errorReset": "重設設定"
+    "errorReset": "重設設定",
+    "captureProtectedToast": "該子在三連線中受保護，請選其他敵子。",
+    "ioAdvancedTitle": "進階：棋譜匯出與貼上匯入",
+    "pvpSpectators": "觀戰 {n}",
+    "pvpUndoWaiting": "已送出悔棋請求，等待對手同意…"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2023,8 +2139,8 @@ const messages = {
     "ruleDrawLabel": "无吃子和棋",
     "ruleOn": "开启",
     "ruleOff": "关闭",
-    "ruleDraw50": "50 半步",
-    "ruleDraw100": "50 回合 (100半步)",
+    "ruleDraw50": "50 步",
+    "ruleDraw100": "100 步",
     "ruleTagFlyOn": "标准含飞子",
     "ruleTagFlyOff": "无飞子变体",
     "ruleTagDraw": "无吃子 {n}/{lim}",
@@ -2038,8 +2154,8 @@ const messages = {
     "endgameDesc": "自由摆盘、设置阶段与规则并分享残局链接",
     "notationTitle": "存／读棋谱与分享",
     "notationDesc": "导出、下载或直接粘贴棋谱与盘面码还原",
-    "resumeAiFromHere": "▶ 让电脑走",
-    "backToStudy": "↩ 回打谱",
+    "resumeAiFromHere": "让电脑走",
+    "backToStudy": "回打谱",
     "setupErase": "擦除",
     "setupWhiteHand": "白手边子",
     "setupBlackHand": "黑手边子",
@@ -2166,7 +2282,11 @@ const messages = {
     "copiedFallback": "请手动选取并复制下方链接。",
     "errorEscapeMsg": "发生未预期的错误，可重新载入或重设设置。",
     "errorReload": "重新载入",
-    "errorReset": "重设设置"
+    "errorReset": "重设设置",
+    "captureProtectedToast": "该子在三连线中受保护，请选择其他敌子。",
+    "ioAdvancedTitle": "进阶：棋谱导出与粘贴导入",
+    "pvpSpectators": "观战 {n}",
+    "pvpUndoWaiting": "已发送悔棋请求，等待对手同意…"
   },
   "ja": {
     "name": "日本語",
@@ -2249,8 +2369,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -2377,7 +2497,11 @@ const messages = {
     "copiedFallback": "下のリンクを選択してコピーしてください。",
     "errorEscapeMsg": "予期しないエラーが発生しました。再読み込みか設定のリセットができます。",
     "errorReload": "再読み込み",
-    "errorReset": "設定をリセット"
+    "errorReset": "設定をリセット",
+    "captureProtectedToast": "ミルの石は保護されています。別の相手の石を選んでください。",
+    "ioAdvancedTitle": "詳細：棋譜の書き出しと読み込み",
+    "pvpSpectators": "観戦 {n}",
+    "pvpUndoWaiting": "相手の待った承認を待っています…"
   },
   "ko": {
     "name": "한국어",
@@ -2460,8 +2584,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -2588,7 +2712,11 @@ const messages = {
     "copiedFallback": "아래 링크를 선택해 복사하세요.",
     "errorEscapeMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
     "errorReload": "새로고침",
-    "errorReset": "설정 초기화"
+    "errorReset": "설정 초기화",
+    "captureProtectedToast": "밀을 이룬 돌은 보호됩니다. 다른 상대 돌을 선택하세요.",
+    "ioAdvancedTitle": "고급: 기보 내보내기 및 가져오기",
+    "pvpSpectators": "관전 {n}",
+    "pvpUndoWaiting": "상대의 무르기 승인을 기다리는 중…"
   },
   "es": {
     "name": "Español",
@@ -2671,8 +2799,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -2799,7 +2927,11 @@ const messages = {
     "copiedFallback": "Selecciona y copia el enlace de abajo.",
     "errorEscapeMsg": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes.",
     "errorReload": "Recargar",
-    "errorReset": "Restablecer ajustes"
+    "errorReset": "Restablecer ajustes",
+    "captureProtectedToast": "Esa ficha está protegida en un molino; elige otra.",
+    "ioAdvancedTitle": "Avanzado: exportar e importar notación",
+    "pvpSpectators": "{n} viendo",
+    "pvpUndoWaiting": "Esperando aprobación del oponente para deshacer…"
   },
   "pt": {
     "name": "Português",
@@ -2882,8 +3014,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -3010,7 +3142,11 @@ const messages = {
     "copiedFallback": "Selecione e copie o link abaixo.",
     "errorEscapeMsg": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações.",
     "errorReload": "Recarregar",
-    "errorReset": "Redefinir"
+    "errorReset": "Redefinir",
+    "captureProtectedToast": "Essa peça está protegida em um moinho; escolha outra.",
+    "ioAdvancedTitle": "Avançado: exportar e importar notação",
+    "pvpSpectators": "{n} assistindo",
+    "pvpUndoWaiting": "Aguardando aprovação do oponente para desfazer…"
   },
   "fr": {
     "name": "Français",
@@ -3093,8 +3229,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -3221,7 +3357,11 @@ const messages = {
     "copiedFallback": "Sélectionnez et copiez le lien ci-dessous.",
     "errorEscapeMsg": "Une erreur inattendue est survenue. Vous pouvez recharger ou réinitialiser.",
     "errorReload": "Recharger",
-    "errorReset": "Réinitialiser"
+    "errorReset": "Réinitialiser",
+    "captureProtectedToast": "Ce pion est protégé dans un moulin ; choisissez-en un autre.",
+    "ioAdvancedTitle": "Avancé : exporter et importer la notation",
+    "pvpSpectators": "{n} spectateurs",
+    "pvpUndoWaiting": "En attente de validation de l’annulation…"
   },
   "de": {
     "name": "Deutsch",
@@ -3304,8 +3444,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -3432,7 +3572,11 @@ const messages = {
     "copiedFallback": "Wähle den Link unten aus und kopiere ihn.",
     "errorEscapeMsg": "Ein unerwarteter Fehler ist aufgetreten. Neu laden oder Einstellungen zurücksetzen.",
     "errorReload": "Neu laden",
-    "errorReset": "Zurücksetzen"
+    "errorReset": "Zurücksetzen",
+    "captureProtectedToast": "Dieser Stein steht in einer Mühle und ist geschützt – wähle einen anderen.",
+    "ioAdvancedTitle": "Erweitert: Notation exportieren & importieren",
+    "pvpSpectators": "{n} Zuschauer",
+    "pvpUndoWaiting": "Warte auf Zustimmung zum Rückzug…"
   },
   "it": {
     "name": "Italiano",
@@ -3515,8 +3659,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -3643,7 +3787,11 @@ const messages = {
     "copiedFallback": "Seleziona e copia il link qui sotto.",
     "errorEscapeMsg": "Si è verificato un errore imprevisto. Ricarica o ripristina le impostazioni.",
     "errorReload": "Ricarica",
-    "errorReset": "Ripristina"
+    "errorReset": "Ripristina",
+    "captureProtectedToast": "Questa pedina è protetta in un mulino: scegline un’altra.",
+    "ioAdvancedTitle": "Avanzate: esporta e importa notazione",
+    "pvpSpectators": "{n} spettatori",
+    "pvpUndoWaiting": "In attesa che l’avversario approvi l’annullamento…"
   },
   "ru": {
     "name": "Русский",
@@ -3726,8 +3874,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -3854,7 +4002,11 @@ const messages = {
     "copiedFallback": "Выделите и скопируйте ссылку ниже.",
     "errorEscapeMsg": "Произошла непредвиденная ошибка. Можно перезагрузить или сбросить настройки.",
     "errorReload": "Перезагрузить",
-    "errorReset": "Сбросить настройки"
+    "errorReset": "Сбросить настройки",
+    "captureProtectedToast": "Эта фишка защищена в мельнице — выберите другую.",
+    "ioAdvancedTitle": "Дополнительно: экспорт и импорт записи",
+    "pvpSpectators": "Зрители: {n}",
+    "pvpUndoWaiting": "Ожидание согласия соперника на отмену хода…"
   },
   "tr": {
     "name": "Türkçe",
@@ -3937,8 +4089,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -4065,7 +4217,11 @@ const messages = {
     "copiedFallback": "Aşağıdaki bağlantıyı seçip kopyalayın.",
     "errorEscapeMsg": "Beklenmeyen bir hata oluştu. Yeniden yükleyebilir veya ayarları sıfırlayabilirsiniz.",
     "errorReload": "Yeniden yükle",
-    "errorReset": "Ayarları sıfırla"
+    "errorReset": "Ayarları sıfırla",
+    "captureProtectedToast": "Bu taş üçlüde koruma altında — başka bir rakip taşı seçin.",
+    "ioAdvancedTitle": "Gelişmiş: notasyon dışa/içe aktarma",
+    "pvpSpectators": "{n} izleyici",
+    "pvpUndoWaiting": "Geri alma onayı bekleniyor…"
   },
   "ar": {
     "name": "العربية",
@@ -4148,8 +4304,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -4276,7 +4432,11 @@ const messages = {
     "copiedFallback": "حدّد الرابط أدناه وانسخه.",
     "errorEscapeMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
     "errorReload": "إعادة التحميل",
-    "errorReset": "إعادة الضبط"
+    "errorReset": "إعادة الضبط",
+    "captureProtectedToast": "هذا الحجر محمي داخل طاحونة — اختر حجرًا آخر.",
+    "ioAdvancedTitle": "متقدم: تصدير واستيراد التدوين",
+    "pvpSpectators": "{n} مشاهد",
+    "pvpUndoWaiting": "بانتظار موافقة الخصم على التراجع…"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4359,8 +4519,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -4487,7 +4647,11 @@ const messages = {
     "copiedFallback": "नीचे दिए गए लिंक को चुनकर कॉपी करें।",
     "errorEscapeMsg": "एक अप्रत्याशित त्रुटि हुई। आप रीलोड या सेटिंग्स रीसेट कर सकते हैं।",
     "errorReload": "रीलोड करें",
-    "errorReset": "सेटिंग्स रीसेट करें"
+    "errorReset": "सेटिंग्स रीसेट करें",
+    "captureProtectedToast": "यह मोहरा मिल में सुरक्षित है — कोई दूसरा मोहरा चुनें।",
+    "ioAdvancedTitle": "उन्नत: नोटेशन निर्यात और आयात",
+    "pvpSpectators": "{n} दर्शक",
+    "pvpUndoWaiting": "प्रतिद्वंद्वी की पूर्ववत स्वीकृति की प्रतीक्षा…"
   },
   "bn": {
     "name": "বাংলা",
@@ -4570,8 +4734,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -4698,7 +4862,11 @@ const messages = {
     "copiedFallback": "নিচের লিঙ্কটি নির্বাচন করে কপি করুন।",
     "errorEscapeMsg": "একটি অপ্রত্যাশিত ত্রুটি হয়েছে। রিলোড বা সেটিংস রিসেট করতে পারেন।",
     "errorReload": "রিলোড",
-    "errorReset": "রিসেট করুন"
+    "errorReset": "রিসেট করুন",
+    "captureProtectedToast": "এই গুটিটি মিলে সুরক্ষিত — অন্য একটি গুটি বেছে নিন।",
+    "ioAdvancedTitle": "উন্নত: নোটেশন এক্সপোর্ট ও ইমপোর্ট",
+    "pvpSpectators": "{n} দর্শক",
+    "pvpUndoWaiting": "প্রতিপক্ষের পূর্বাবস্থার অনুমতির অপেক্ষায়…"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4781,8 +4949,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -4909,7 +5077,11 @@ const messages = {
     "copiedFallback": "Pilih dan salin tautan di bawah.",
     "errorEscapeMsg": "Terjadi kesalahan tak terduga. Anda dapat memuat ulang atau mereset setelan.",
     "errorReload": "Muat ulang",
-    "errorReset": "Reset setelan"
+    "errorReset": "Reset setelan",
+    "captureProtectedToast": "Batu itu terlindungi dalam mill — pilih batu lawan lainnya.",
+    "ioAdvancedTitle": "Lanjutan: ekspor & impor notasi",
+    "pvpSpectators": "{n} penonton",
+    "pvpUndoWaiting": "Menunggu persetujuan lawan untuk urungkan…"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4992,8 +5164,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -5120,7 +5292,11 @@ const messages = {
     "copiedFallback": "Chọn và sao chép liên kết bên dưới.",
     "errorEscapeMsg": "Đã xảy ra lỗi không mong muốn. Bạn có thể tải lại hoặc đặt lại cài đặt.",
     "errorReload": "Tải lại",
-    "errorReset": "Đặt lại cài đặt"
+    "errorReset": "Đặt lại cài đặt",
+    "captureProtectedToast": "Quân này đang trong cối xay nên được bảo vệ — hãy chọn quân khác.",
+    "ioAdvancedTitle": "Nâng cao: xuất & nhập biên bản",
+    "pvpSpectators": "{n} đang xem",
+    "pvpUndoWaiting": "Đang chờ đối thủ đồng ý đi lại…"
   },
   "th": {
     "name": "ไทย",
@@ -5203,8 +5379,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -5331,7 +5507,11 @@ const messages = {
     "copiedFallback": "เลือกและคัดลอกลิงก์ด้านล่าง",
     "errorEscapeMsg": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
     "errorReload": "โหลดใหม่",
-    "errorReset": "รีเซ็ตการตั้งค่า"
+    "errorReset": "รีเซ็ตการตั้งค่า",
+    "captureProtectedToast": "หมากนี้อยู่ในแถวสามและได้รับการคุ้มครอง — เลือกหมากอื่น",
+    "ioAdvancedTitle": "ขั้นสูง: ส่งออกและนำเข้าบันทึกเกม",
+    "pvpSpectators": "ผู้ชม {n}",
+    "pvpUndoWaiting": "กำลังรอคู่แข่งอนุมัติการย้อนกลับ…"
   }
 };
 
@@ -8345,11 +8525,20 @@ const BoardPvP = (() => {
       return { ok: true };
     }
 
+    function rollbackSeq(n) {
+      const target = Math.max(0, Math.trunc(Number(n) || 0));
+      lastSeq = target;
+      for (const s of seenSeqs) {
+        if (s > target) seenSeqs.delete(s);
+      }
+    }
+
     return {
       reset,
       getMatchId: () => curMatchId,
       getLastSeq: () => lastSeq,
-      setSeq: (n) => { lastSeq = Math.max(0, Number(n) || 0); },
+      setSeq: (n) => { lastSeq = Math.max(0, Math.trunc(Number(n) || 0)); },
+      rollbackSeq,
       validatePacket
     };
   }
@@ -8730,6 +8919,12 @@ if (typeof module !== 'undefined' && module.exports) {
   let pvpRules = PvP.defaultRules();
   let pvpPendingReq = null; // { kind: 'undo'|'draw'|'rules', payload }
   let pvpEndedMsg = '';
+  let pvpUndoPending = false;
+  let pvpUndoTimer = null;
+
+  // Draft selections for #newGameDialog (applied only on confirm)
+  let draftSide = 'w';
+  let draftRules = E.normalizeRules({ flying: true, drawLimit: 50 });
 
   let pendingUrlImport = null;
   let toastTimer = null;
@@ -8906,19 +9101,20 @@ if (typeof module !== 'undefined' && module.exports) {
     const hash = new URLSearchParams();
     hash.set('fen', E.toFen(stateObj || currentState()));
     hash.set('level', String(level));
-    hash.set('fly', (stateObj || currentState()).rules.flying ? '1' : '0');
-    hash.set('draw', String((stateObj || currentState()).rules.drawLimit));
     return base + q + '#' + hash.toString();
   }
 
   // Persistence
   function saveLocal() {
     if (mode === 'online' || mode === 'spectate') return;
+    const savedMode = mode === 'local' ? 'local' : 'solo';
     const payload = {
       schemaVersion: SCHEMA_VERSION,
+      mode: savedMode,
       level,
       humanSide,
       rules,
+      pvpRules: savedMode === 'local' ? pvpRules : undefined,
       initialFen: E.toFen(initialBoard),
       moves: history.slice(1).map(h => h.notation),
       viewPly
@@ -8937,6 +9133,12 @@ if (typeof module !== 'undefined' && module.exports) {
       const d = JSON.parse(raw);
       if (!d || typeof d !== 'object' || Array.isArray(d)) return;
       if (typeof d.schemaVersion === 'number' && d.schemaVersion > SCHEMA_VERSION) return;
+      if (d.mode === 'local') {
+        mode = 'local';
+        if (d.pvpRules && typeof d.pvpRules === 'object') pvpRules = PvP.normalizeRules(d.pvpRules);
+      } else {
+        mode = 'solo';
+      }
       const parsedLv = Number(d.level);
       if (Number.isInteger(parsedLv) && parsedLv >= 1 && parsedLv <= 6) level = parsedLv;
       if (d.humanSide === 'w' || d.humanSide === 'b') humanSide = d.humanSide;
@@ -9299,7 +9501,7 @@ if (typeof module !== 'undefined' && module.exports) {
     $('pvpRulesBtn').hidden = (mode !== 'online');
     if (mode === 'online' || mode === 'spectate') {
       const sp = pvpSession ? pvpSession.spectatorCount() : 0;
-      $('pvpRoomBadge').textContent = `#${pvpRoomCode}` + (sp > 0 ? ` · 👁${sp}` : '');
+      $('pvpRoomBadge').textContent = `#${pvpRoomCode}` + (sp > 0 ? ` · ${t('pvpSpectators', { n: sp })}` : '');
     }
 
     $('playBar').hidden = (mode === 'setup' || mode === 'study');
@@ -9355,7 +9557,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // Controls enabled/disabled
     const canUndo = mode === 'online'
-      ? (pvpRules.undo === 'consent' && viewPly > 0 && !pvpEndedMsg)
+      ? (pvpRules.undo === 'consent' && viewPly > 0 && !pvpEndedMsg && !pvpUndoPending)
       : (mode !== 'spectate' && viewPly > 0);
     const canRedo = (mode === 'solo' || mode === 'local') && viewPly < history.length - 1;
     $('undoBtn').disabled = !canUndo;
@@ -9369,6 +9571,9 @@ if (typeof module !== 'undefined' && module.exports) {
     $('evalBtn').disabled = !evalAllowed || mode === 'spectate';
     $('evalBtn').setAttribute('aria-pressed', evalOn ? 'true' : 'false');
     $('studyEvalBtn').setAttribute('aria-pressed', evalOn ? 'true' : 'false');
+    const showEvalProfile = evalOn && evalAllowed && mode !== 'online' && mode !== 'spectate';
+    $('evalProfileSelect').hidden = !showEvalProfile;
+    $('evalSlot').classList.toggle('eval-collapsed', !showEvalProfile);
 
     // Eval summary box
     const evBox = $('evalSummary');
@@ -9395,17 +9600,20 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function syncRuleButtons() {
-    for (const [onId, offId, d50Id, d100Id] of [
-      ['optFlyOn', 'optFlyOff', 'optDraw50', 'optDraw100'],
-      ['modeFlyOn', 'modeFlyOff', 'modeDraw50', 'modeDraw100']
-    ]) {
-      $(onId).setAttribute('aria-pressed', rules.flying ? 'true' : 'false');
-      $(offId).setAttribute('aria-pressed', rules.flying ? 'false' : 'true');
-      $(d50Id).setAttribute('aria-pressed', rules.drawLimit === 50 ? 'true' : 'false');
-      $(d100Id).setAttribute('aria-pressed', rules.drawLimit === 100 ? 'true' : 'false');
-    }
-    $('optSideWhite').setAttribute('aria-pressed', humanSide === 'w' ? 'true' : 'false');
-    $('optSideBlack').setAttribute('aria-pressed', humanSide === 'b' ? 'true' : 'false');
+    $('modeFlyOn').setAttribute('aria-pressed', rules.flying ? 'true' : 'false');
+    $('modeFlyOff').setAttribute('aria-pressed', rules.flying ? 'false' : 'true');
+    $('modeDraw50').setAttribute('aria-pressed', rules.drawLimit === 50 ? 'true' : 'false');
+    $('modeDraw100').setAttribute('aria-pressed', rules.drawLimit === 100 ? 'true' : 'false');
+    $('restartEndgameBtn').hidden = (E.toFen(initialBoard) === E.toFen(E.initialState(initialBoard.rules)));
+  }
+
+  function syncNewGameDialogButtons() {
+    $('optSideWhite').setAttribute('aria-pressed', draftSide === 'w' ? 'true' : 'false');
+    $('optSideBlack').setAttribute('aria-pressed', draftSide === 'b' ? 'true' : 'false');
+    $('optFlyOn').setAttribute('aria-pressed', draftRules.flying ? 'true' : 'false');
+    $('optFlyOff').setAttribute('aria-pressed', draftRules.flying ? 'false' : 'true');
+    $('optDraw50').setAttribute('aria-pressed', draftRules.drawLimit === 50 ? 'true' : 'false');
+    $('optDraw100').setAttribute('aria-pressed', draftRules.drawLimit === 100 ? 'true' : 'false');
     $('restartEndgameBtn').hidden = (E.toFen(initialBoard) === E.toFen(E.initialState(initialBoard.rules)));
   }
 
@@ -9438,6 +9646,7 @@ if (typeof module !== 'undefined' && module.exports) {
     selectedSq = -1;
     pendingCapture = null;
     lastEval = null;
+    clearPvpUndoPending();
     playClick(move.capture >= 0 ? 'capture' : 'move');
 
     if (mode === 'online' && !fromRemote && pvpSession) {
@@ -9516,6 +9725,12 @@ if (typeof module !== 'undefined' && module.exports) {
       if (caps.includes(sq)) {
         commitMove({ from: pendingCapture.from, to: pendingCapture.to, capture: sq });
       } else {
+        const oppMask = st.turn === 'w' ? st.blackMask : st.whiteMask;
+        if (oppMask & (1 << sq)) {
+          // Clicked a protected opponent stone inside a mill: explain and keep pending capture
+          showToast(t('captureProtectedToast'));
+          return;
+        }
         // Cancel pending capture on clicking elsewhere
         pendingCapture = null;
         renderAll();
@@ -9792,9 +10007,21 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   // P2P Online helpers
+  function clearPvpUndoPending() {
+    pvpUndoPending = false;
+    if (pvpUndoTimer) { clearTimeout(pvpUndoTimer); pvpUndoTimer = null; }
+  }
+
+  function syncPvpActivePanel() {
+    $('pvpActiveInfo').textContent = `#${pvpRoomCode} (${sideName(pvpMySide)})`;
+    $('pvpMidUndo').value = pvpRules.undo;
+    $('pvpMidAssist').value = pvpRules.assist;
+  }
+
   function closePvpSession() {
     if (pvpSession) { pvpSession.close(); pvpSession = null; }
     pvpPendingReq = null;
+    clearPvpUndoPending();
     $('pvpConsentBanner').hidden = true;
     $('exportRoomBox').hidden = true;
   }
@@ -9805,6 +10032,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     if (msg.t === 'hello') {
       if (msg.matchId) pvpGuard.reset(msg.matchId);
+      if (Number.isInteger(msg.seq) && msg.seq > 0) pvpGuard.setSeq(msg.seq);
       pvpRules = PvP.normalizeRules(msg.rules);
       rules = E.normalizeRules({ flying: pvpRules.flying, drawLimit: pvpRules.drawLimit });
       pvpMySide = msg.guestSide || 'b';
@@ -9813,6 +10041,7 @@ if (typeof module !== 'undefined' && module.exports) {
       history = [{ state: E.cloneState(initialBoard), move: null, notation: '' }];
       viewPly = 0;
       pvpEndedMsg = '';
+      clearPvpUndoPending();
       if (msg.role === 'spectate') mode = 'spectate';
       else mode = 'online';
       $('pvpDialog').close();
@@ -9822,24 +10051,30 @@ if (typeof module !== 'undefined' && module.exports) {
       commitMove(msg.move, true);
     } else if (msg.t === 'resign') {
       pvpEndedMsg = t('pvpResigned', { side: sideName(msg.side || E.opponent(pvpMySide)) });
+      clearPvpUndoPending();
       renderAll();
     } else if (msg.t === 'req-undo') {
       pvpPendingReq = { kind: 'undo' };
       $('pvpConsentText').textContent = t('pvpReqUndo');
       $('pvpConsentBanner').hidden = false;
     } else if (msg.t === 'ack-undo') {
+      clearPvpUndoPending();
       if (viewPly > 0) {
         history.pop();
         viewPly = history.length - 1;
-        pvpGuard.setSeq(Math.max(0, pvpGuard.getLastSeq() - 1));
+        pvpGuard.rollbackSeq(pvpGuard.getLastSeq() - 1);
         renderAll();
       }
+    } else if (msg.t === 'decline-undo') {
+      clearPvpUndoPending();
+      renderStatus();
     } else if (msg.t === 'req-draw') {
       pvpPendingReq = { kind: 'draw' };
       $('pvpConsentText').textContent = t('pvpReqDraw');
       $('pvpConsentBanner').hidden = false;
     } else if (msg.t === 'ack-draw') {
       pvpEndedMsg = t('pvpDrawAgreed');
+      clearPvpUndoPending();
       renderAll();
     } else if (msg.t === 'req-rules') {
       pvpPendingReq = { kind: 'rules', payload: msg.rules };
@@ -9852,6 +10087,7 @@ if (typeof module !== 'undefined' && module.exports) {
     } else if (msg.t === 'rematch-ok') {
       pvpGuard.reset(msg.matchId || ('m' + Date.now()));
       pvpEndedMsg = '';
+      clearPvpUndoPending();
       initialBoard = E.initialState(rules);
       history = [{ state: E.cloneState(initialBoard), move: null, notation: '' }];
       viewPly = 0;
@@ -9907,6 +10143,7 @@ if (typeof module !== 'undefined' && module.exports) {
             t: 'hello',
             role: 'spectate',
             matchId: pvpGuard.getMatchId(),
+            seq: pvpGuard.getLastSeq(),
             rules: pvpRules,
             fen: E.toFen(history[viewPly].state)
           });
@@ -9963,8 +10200,17 @@ if (typeof module !== 'undefined' && module.exports) {
 
     $('undoBtn').addEventListener('click', () => {
       if (mode === 'online' && pvpSession) {
+        if (pvpUndoPending) return;
+        pvpUndoPending = true;
+        if (pvpUndoTimer) clearTimeout(pvpUndoTimer);
+        pvpUndoTimer = setTimeout(() => {
+          pvpUndoPending = false;
+          pvpUndoTimer = null;
+          renderStatus();
+        }, 10000);
         pvpSession.send({ t: 'req-undo', matchId: pvpGuard.getMatchId() });
-        showToast(t('pvpReqUndo'));
+        renderStatus();
+        showToast(t('pvpUndoWaiting'));
         return;
       }
       cancelAi();
@@ -10029,11 +10275,17 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // New Game & Rule Variant Toggles
     $('newGameQuickBtn').addEventListener('click', () => {
-      syncRuleButtons();
+      draftSide = humanSide;
+      draftRules = E.normalizeRules(rules);
+      syncNewGameDialogButtons();
       $('newGameDialog').showModal();
     });
-    $('optSideWhite').addEventListener('click', () => { humanSide = 'w'; syncRuleButtons(); });
-    $('optSideBlack').addEventListener('click', () => { humanSide = 'b'; syncRuleButtons(); });
+    $('optSideWhite').addEventListener('click', () => { draftSide = 'w'; syncNewGameDialogButtons(); });
+    $('optSideBlack').addEventListener('click', () => { draftSide = 'b'; syncNewGameDialogButtons(); });
+    $('optFlyOn').addEventListener('click', () => { draftRules = E.normalizeRules({ ...draftRules, flying: true }); syncNewGameDialogButtons(); });
+    $('optFlyOff').addEventListener('click', () => { draftRules = E.normalizeRules({ ...draftRules, flying: false }); syncNewGameDialogButtons(); });
+    $('optDraw50').addEventListener('click', () => { draftRules = E.normalizeRules({ ...draftRules, drawLimit: 50 }); syncNewGameDialogButtons(); });
+    $('optDraw100').addEventListener('click', () => { draftRules = E.normalizeRules({ ...draftRules, drawLimit: 100 }); syncNewGameDialogButtons(); });
 
     const setFly = (val) => {
       rules = E.normalizeRules({ ...rules, flying: val });
@@ -10041,6 +10293,7 @@ if (typeof module !== 'undefined' && module.exports) {
         initialBoard.rules = { ...rules };
         history[0].state.rules = { ...rules };
       }
+      saveLocal();
       syncRuleButtons();
       renderStatus();
     };
@@ -10050,25 +10303,28 @@ if (typeof module !== 'undefined' && module.exports) {
         initialBoard.rules = { ...rules };
         history[0].state.rules = { ...rules };
       }
+      saveLocal();
       syncRuleButtons();
       renderStatus();
     };
-    $('optFlyOn').addEventListener('click', () => setFly(true));
-    $('optFlyOff').addEventListener('click', () => setFly(false));
     $('modeFlyOn').addEventListener('click', () => setFly(true));
     $('modeFlyOff').addEventListener('click', () => setFly(false));
-    $('optDraw50').addEventListener('click', () => setDraw(50));
-    $('optDraw100').addEventListener('click', () => setDraw(100));
     $('modeDraw50').addEventListener('click', () => setDraw(50));
     $('modeDraw100').addEventListener('click', () => setDraw(100));
 
     $('newGameBtn').addEventListener('click', () => {
+      humanSide = draftSide;
+      rules = E.normalizeRules(draftRules);
       $('newGameDialog').close();
       startNewGame(null, mode === 'local' ? 'local' : 'solo');
     });
     $('restartEndgameBtn').addEventListener('click', () => {
+      humanSide = draftSide;
+      rules = E.normalizeRules(draftRules);
+      const restarted = E.cloneState(initialBoard);
+      restarted.rules = E.normalizeRules(draftRules);
       $('newGameDialog').close();
-      startNewGame(initialBoard, mode === 'local' ? 'local' : 'solo');
+      startNewGame(restarted, mode === 'local' ? 'local' : 'solo');
     });
 
     // Modes Dialog
@@ -10084,14 +10340,13 @@ if (typeof module !== 'undefined' && module.exports) {
       $('gameDialog').close();
       $('pvpLobbyPanel').hidden = (mode === 'online');
       $('pvpActivePanel').hidden = (mode !== 'online');
+      if (mode === 'online') syncPvpActivePanel();
       $('pvpDialog').showModal();
     });
     $('pvpRulesBtn').addEventListener('click', () => {
       $('pvpLobbyPanel').hidden = true;
       $('pvpActivePanel').hidden = false;
-      $('pvpActiveInfo').textContent = `#${pvpRoomCode} (${sideName(pvpMySide)})`;
-      $('pvpMidUndo').value = pvpRules.undo;
-      $('pvpMidAssist').value = pvpRules.assist;
+      syncPvpActivePanel();
       $('pvpDialog').showModal();
     });
     $('studyLibraryBtn').addEventListener('click', () => {
@@ -10120,18 +10375,22 @@ if (typeof module !== 'undefined' && module.exports) {
       setupState.rules.flying = !setupState.rules.flying;
       renderAll();
     });
-    $('setupWHand').addEventListener('change', (e) => {
+    const syncSetupWHand = (e) => {
       const v = Math.max(0, Math.min(9 - E.popcount(setupState.whiteMask), parseInt(e.target.value, 10) || 0));
       setupState.whiteHand = v;
-      e.target.value = String(v);
+      if (e.type === 'change') e.target.value = String(v);
       renderAll();
-    });
-    $('setupBHand').addEventListener('change', (e) => {
+    };
+    const syncSetupBHand = (e) => {
       const v = Math.max(0, Math.min(9 - E.popcount(setupState.blackMask), parseInt(e.target.value, 10) || 0));
       setupState.blackHand = v;
-      e.target.value = String(v);
+      if (e.type === 'change') e.target.value = String(v);
       renderAll();
-    });
+    };
+    $('setupWHand').addEventListener('input', syncSetupWHand);
+    $('setupWHand').addEventListener('change', syncSetupWHand);
+    $('setupBHand').addEventListener('input', syncSetupBHand);
+    $('setupBHand').addEventListener('change', syncSetupBHand);
     $('setupClearBtn').addEventListener('click', () => {
       setupState.whiteMask = 0;
       setupState.blackMask = 0;
@@ -10386,7 +10645,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (viewPly > 0) {
           history.pop();
           viewPly = history.length - 1;
-          pvpGuard.setSeq(Math.max(0, pvpGuard.getLastSeq() - 1));
+          pvpGuard.rollbackSeq(pvpGuard.getLastSeq() - 1);
           renderAll();
         }
       } else if (req.kind === 'draw') {
@@ -10402,6 +10661,9 @@ if (typeof module !== 'undefined' && module.exports) {
     });
     $('pvpDeclineBtn').addEventListener('click', () => {
       $('pvpConsentBanner').hidden = true;
+      if (pvpPendingReq && pvpPendingReq.kind === 'undo' && pvpSession) {
+        pvpSession.send({ t: 'decline-undo', matchId: pvpGuard.getMatchId() });
+      }
       pvpPendingReq = null;
     });
 
@@ -10505,6 +10767,13 @@ if (typeof module !== 'undefined' && module.exports) {
   wireEvents();
   applyTranslations();
   handleUrlParams();
+  if (mode === 'solo' && !pendingUrlImport && viewPly === history.length - 1) {
+    const st = history[viewPly].state;
+    const res = E.getResult(st, repetitionCountAt(viewPly));
+    if (!res.over && st.turn !== humanSide) {
+      scheduleAiMove();
+    }
+  }
 })();
 </script>
 </body>

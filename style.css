@@ -123,7 +123,13 @@ select, button, input, textarea {
 }
 
 #language {
-  min-width: 112px;
+  min-width: 128px;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0 10px;
+  cursor: pointer;
 }
 
 #levelSelect {
@@ -346,6 +352,11 @@ select, button, input, textarea {
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 }
 
+.eval-slot.eval-collapsed,
+.eval-slot:has(#evalProfileSelect[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .end-slot {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -447,6 +458,25 @@ select, button, input, textarea {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+}
+
+.setup-actions button,
+.confirm-actions button,
+#pvpActivePanel button {
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 8px 12px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.setup-actions button:hover,
+.confirm-actions button:hover,
+#pvpActivePanel button:hover {
+  background: var(--surface-alt);
 }
 
 .hand-input-row {
@@ -694,12 +724,55 @@ dialog::backdrop {
 }
 
 .export-pair-btns button {
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
   padding: 7px 8px;
   cursor: pointer;
   font-weight: 600;
+}
+
+.io-details {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 4px 10px;
+}
+
+.io-details > summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--ink);
+  list-style: none;
+}
+
+.io-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.io-details > summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-inline-end: 8px;
+  color: var(--accent);
+  transition: transform 140ms ease;
+}
+
+.io-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.io-details-body {
+  padding: 6px 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 textarea#importInput {
@@ -720,9 +793,10 @@ textarea#importInput {
 }
 
 .import-grid button {
+  min-height: var(--tap-min);
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: var(--bg);
+  background: var(--surface);
   padding: 8px 6px;
   font-weight: 600;
   font-size: 0.84rem;
@@ -939,27 +1013,51 @@ footer a { color: var(--accent); }
 @media (max-width: 860px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
   .board-wrap {
     max-width: 100%;
     padding: 6px;
   }
   .topbar {
+    flex-wrap: nowrap;
     gap: 6px;
   }
-  .top-controls {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-  #language {
+  .title-group {
+    flex: 1 1 auto;
     min-width: 0;
-    flex: 1 1 0;
+    flex-wrap: nowrap;
+    gap: 5px;
+    align-items: center;
+  }
+  #appTitle {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .author-tag {
+    display: none;
+  }
+  .top-controls {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 5px;
   }
   #levelSelect {
     min-width: 0;
-    flex: 1 1 0;
+    max-width: 118px;
+    padding: 0 6px;
+    font-size: 0.84rem;
+  }
+  .hand-tray {
+    padding: 4px 10px;
+    min-height: 32px;
+  }
+  .status-bar {
+    padding: 8px 10px;
+    min-height: 52px;
   }
   .study-controls .btn-label {
     display: none;

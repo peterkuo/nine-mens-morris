@@ -18,9 +18,14 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   workers.register('./sw.js', {updateViaCache:'none'})
     .catch(error => console.warn('Offline cache unavailable', error));
 
+  function getMsg() {
+    return messages[document.documentElement.lang] || messages.en;
+  }
+
   function report(key) {
     status.dataset.text = key;
-    status.textContent = messages[document.documentElement.lang][key];
+    const pack = getMsg();
+    status.textContent = pack[key] || messages.en[key] || key;
   }
 
   // On a first, uncontrolled visit the network has already supplied this page.
@@ -31,7 +36,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hint = document.querySelector('[data-text="browserUpdates"]');
   if (installedMode && hint) {
     hint.dataset.text = 'updates';
-    hint.textContent = messages[document.documentElement.lang].updates;
+    const pack = getMsg();
+    hint.textContent = pack.updates || messages.en.updates;
   }
   button.hidden = !installedMode;
   button.onclick = async () => {

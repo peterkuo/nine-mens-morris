@@ -97,11 +97,20 @@ const BoardPvP = (() => {
       return { ok: true };
     }
 
+    function rollbackSeq(n) {
+      const target = Math.max(0, Math.trunc(Number(n) || 0));
+      lastSeq = target;
+      for (const s of seenSeqs) {
+        if (s > target) seenSeqs.delete(s);
+      }
+    }
+
     return {
       reset,
       getMatchId: () => curMatchId,
       getLastSeq: () => lastSeq,
-      setSeq: (n) => { lastSeq = Math.max(0, Number(n) || 0); },
+      setSeq: (n) => { lastSeq = Math.max(0, Math.trunc(Number(n) || 0)); },
+      rollbackSeq,
       validatePacket
     };
   }

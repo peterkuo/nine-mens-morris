@@ -67,11 +67,11 @@ const messages = {
     "ruleDrawLabel": "No-capture draw",
     "ruleOn": "Enabled",
     "ruleOff": "Disabled",
-    "ruleDraw50": "50 plies",
-    "ruleDraw100": "50 turns (100)",
+    "ruleDraw50": "50 moves",
+    "ruleDraw100": "100 moves",
     "ruleTagFlyOn": "Flying On",
     "ruleTagFlyOff": "No Flying",
-    "ruleTagDraw": "No-cap {n}/{lim}",
+    "ruleTagDraw": "No capture {n}/{lim}",
     "soloAiMode": "Single-player vs AI",
     "soloAiDesc": "Play against the 6-level Bitboard engine",
     "pvpMode": "Two-player match",
@@ -82,8 +82,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -210,7 +210,11 @@ const messages = {
     "copiedFallback": "Select and copy the link below.",
     "errorEscapeMsg": "Something unexpected happened. You can reload or reset saved settings.",
     "errorReload": "Reload",
-    "errorReset": "Reset settings"
+    "errorReset": "Reset settings",
+    "captureProtectedToast": "That stone is in a mill and protected — pick another.",
+    "ioAdvancedTitle": "Advanced: notation export & import",
+    "pvpSpectators": "{n} watching",
+    "pvpUndoWaiting": "Waiting for opponent to approve undo…"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -278,8 +282,8 @@ const messages = {
     "ruleDrawLabel": "無吃子和局",
     "ruleOn": "開啟",
     "ruleOff": "關閉",
-    "ruleDraw50": "50 半步",
-    "ruleDraw100": "50 回合 (100半步)",
+    "ruleDraw50": "50 步",
+    "ruleDraw100": "100 步",
     "ruleTagFlyOn": "標準含飛子",
     "ruleTagFlyOff": "無飛子變體",
     "ruleTagDraw": "無吃子 {n}/{lim}",
@@ -293,8 +297,8 @@ const messages = {
     "endgameDesc": "自由擺盤、設定階段與規則並分享殘局連結",
     "notationTitle": "存／讀棋譜與分享",
     "notationDesc": "匯出、下載或直接貼上棋譜與盤面碼還原",
-    "resumeAiFromHere": "▶ 讓電腦走",
-    "backToStudy": "↩ 回打譜",
+    "resumeAiFromHere": "讓電腦走",
+    "backToStudy": "回打譜",
     "setupErase": "擦除",
     "setupWhiteHand": "白手邊子",
     "setupBlackHand": "黑手邊子",
@@ -421,7 +425,11 @@ const messages = {
     "copiedFallback": "請手動選取並複製下方連結。",
     "errorEscapeMsg": "發生未預期的錯誤，可重新載入或重設設定。",
     "errorReload": "重新載入",
-    "errorReset": "重設設定"
+    "errorReset": "重設設定",
+    "captureProtectedToast": "該子在三連線中受保護，請選其他敵子。",
+    "ioAdvancedTitle": "進階：棋譜匯出與貼上匯入",
+    "pvpSpectators": "觀戰 {n}",
+    "pvpUndoWaiting": "已送出悔棋請求，等待對手同意…"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -489,8 +497,8 @@ const messages = {
     "ruleDrawLabel": "无吃子和棋",
     "ruleOn": "开启",
     "ruleOff": "关闭",
-    "ruleDraw50": "50 半步",
-    "ruleDraw100": "50 回合 (100半步)",
+    "ruleDraw50": "50 步",
+    "ruleDraw100": "100 步",
     "ruleTagFlyOn": "标准含飞子",
     "ruleTagFlyOff": "无飞子变体",
     "ruleTagDraw": "无吃子 {n}/{lim}",
@@ -504,8 +512,8 @@ const messages = {
     "endgameDesc": "自由摆盘、设置阶段与规则并分享残局链接",
     "notationTitle": "存／读棋谱与分享",
     "notationDesc": "导出、下载或直接粘贴棋谱与盘面码还原",
-    "resumeAiFromHere": "▶ 让电脑走",
-    "backToStudy": "↩ 回打谱",
+    "resumeAiFromHere": "让电脑走",
+    "backToStudy": "回打谱",
     "setupErase": "擦除",
     "setupWhiteHand": "白手边子",
     "setupBlackHand": "黑手边子",
@@ -632,7 +640,11 @@ const messages = {
     "copiedFallback": "请手动选取并复制下方链接。",
     "errorEscapeMsg": "发生未预期的错误，可重新载入或重设设置。",
     "errorReload": "重新载入",
-    "errorReset": "重设设置"
+    "errorReset": "重设设置",
+    "captureProtectedToast": "该子在三连线中受保护，请选择其他敌子。",
+    "ioAdvancedTitle": "进阶：棋谱导出与粘贴导入",
+    "pvpSpectators": "观战 {n}",
+    "pvpUndoWaiting": "已发送悔棋请求，等待对手同意…"
   },
   "ja": {
     "name": "日本語",
@@ -715,8 +727,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -843,7 +855,11 @@ const messages = {
     "copiedFallback": "下のリンクを選択してコピーしてください。",
     "errorEscapeMsg": "予期しないエラーが発生しました。再読み込みか設定のリセットができます。",
     "errorReload": "再読み込み",
-    "errorReset": "設定をリセット"
+    "errorReset": "設定をリセット",
+    "captureProtectedToast": "ミルの石は保護されています。別の相手の石を選んでください。",
+    "ioAdvancedTitle": "詳細：棋譜の書き出しと読み込み",
+    "pvpSpectators": "観戦 {n}",
+    "pvpUndoWaiting": "相手の待った承認を待っています…"
   },
   "ko": {
     "name": "한국어",
@@ -926,8 +942,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -1054,7 +1070,11 @@ const messages = {
     "copiedFallback": "아래 링크를 선택해 복사하세요.",
     "errorEscapeMsg": "예기치 않은 오류가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
     "errorReload": "새로고침",
-    "errorReset": "설정 초기화"
+    "errorReset": "설정 초기화",
+    "captureProtectedToast": "밀을 이룬 돌은 보호됩니다. 다른 상대 돌을 선택하세요.",
+    "ioAdvancedTitle": "고급: 기보 내보내기 및 가져오기",
+    "pvpSpectators": "관전 {n}",
+    "pvpUndoWaiting": "상대의 무르기 승인을 기다리는 중…"
   },
   "es": {
     "name": "Español",
@@ -1137,8 +1157,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -1265,7 +1285,11 @@ const messages = {
     "copiedFallback": "Selecciona y copia el enlace de abajo.",
     "errorEscapeMsg": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes.",
     "errorReload": "Recargar",
-    "errorReset": "Restablecer ajustes"
+    "errorReset": "Restablecer ajustes",
+    "captureProtectedToast": "Esa ficha está protegida en un molino; elige otra.",
+    "ioAdvancedTitle": "Avanzado: exportar e importar notación",
+    "pvpSpectators": "{n} viendo",
+    "pvpUndoWaiting": "Esperando aprobación del oponente para deshacer…"
   },
   "pt": {
     "name": "Português",
@@ -1348,8 +1372,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -1476,7 +1500,11 @@ const messages = {
     "copiedFallback": "Selecione e copie o link abaixo.",
     "errorEscapeMsg": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações.",
     "errorReload": "Recarregar",
-    "errorReset": "Redefinir"
+    "errorReset": "Redefinir",
+    "captureProtectedToast": "Essa peça está protegida em um moinho; escolha outra.",
+    "ioAdvancedTitle": "Avançado: exportar e importar notação",
+    "pvpSpectators": "{n} assistindo",
+    "pvpUndoWaiting": "Aguardando aprovação do oponente para desfazer…"
   },
   "fr": {
     "name": "Français",
@@ -1559,8 +1587,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -1687,7 +1715,11 @@ const messages = {
     "copiedFallback": "Sélectionnez et copiez le lien ci-dessous.",
     "errorEscapeMsg": "Une erreur inattendue est survenue. Vous pouvez recharger ou réinitialiser.",
     "errorReload": "Recharger",
-    "errorReset": "Réinitialiser"
+    "errorReset": "Réinitialiser",
+    "captureProtectedToast": "Ce pion est protégé dans un moulin ; choisissez-en un autre.",
+    "ioAdvancedTitle": "Avancé : exporter et importer la notation",
+    "pvpSpectators": "{n} spectateurs",
+    "pvpUndoWaiting": "En attente de validation de l’annulation…"
   },
   "de": {
     "name": "Deutsch",
@@ -1770,8 +1802,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -1898,7 +1930,11 @@ const messages = {
     "copiedFallback": "Wähle den Link unten aus und kopiere ihn.",
     "errorEscapeMsg": "Ein unerwarteter Fehler ist aufgetreten. Neu laden oder Einstellungen zurücksetzen.",
     "errorReload": "Neu laden",
-    "errorReset": "Zurücksetzen"
+    "errorReset": "Zurücksetzen",
+    "captureProtectedToast": "Dieser Stein steht in einer Mühle und ist geschützt – wähle einen anderen.",
+    "ioAdvancedTitle": "Erweitert: Notation exportieren & importieren",
+    "pvpSpectators": "{n} Zuschauer",
+    "pvpUndoWaiting": "Warte auf Zustimmung zum Rückzug…"
   },
   "it": {
     "name": "Italiano",
@@ -1981,8 +2017,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -2109,7 +2145,11 @@ const messages = {
     "copiedFallback": "Seleziona e copia il link qui sotto.",
     "errorEscapeMsg": "Si è verificato un errore imprevisto. Ricarica o ripristina le impostazioni.",
     "errorReload": "Ricarica",
-    "errorReset": "Ripristina"
+    "errorReset": "Ripristina",
+    "captureProtectedToast": "Questa pedina è protetta in un mulino: scegline un’altra.",
+    "ioAdvancedTitle": "Avanzate: esporta e importa notazione",
+    "pvpSpectators": "{n} spettatori",
+    "pvpUndoWaiting": "In attesa che l’avversario approvi l’annullamento…"
   },
   "ru": {
     "name": "Русский",
@@ -2192,8 +2232,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -2320,7 +2360,11 @@ const messages = {
     "copiedFallback": "Выделите и скопируйте ссылку ниже.",
     "errorEscapeMsg": "Произошла непредвиденная ошибка. Можно перезагрузить или сбросить настройки.",
     "errorReload": "Перезагрузить",
-    "errorReset": "Сбросить настройки"
+    "errorReset": "Сбросить настройки",
+    "captureProtectedToast": "Эта фишка защищена в мельнице — выберите другую.",
+    "ioAdvancedTitle": "Дополнительно: экспорт и импорт записи",
+    "pvpSpectators": "Зрители: {n}",
+    "pvpUndoWaiting": "Ожидание согласия соперника на отмену хода…"
   },
   "tr": {
     "name": "Türkçe",
@@ -2403,8 +2447,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -2531,7 +2575,11 @@ const messages = {
     "copiedFallback": "Aşağıdaki bağlantıyı seçip kopyalayın.",
     "errorEscapeMsg": "Beklenmeyen bir hata oluştu. Yeniden yükleyebilir veya ayarları sıfırlayabilirsiniz.",
     "errorReload": "Yeniden yükle",
-    "errorReset": "Ayarları sıfırla"
+    "errorReset": "Ayarları sıfırla",
+    "captureProtectedToast": "Bu taş üçlüde koruma altında — başka bir rakip taşı seçin.",
+    "ioAdvancedTitle": "Gelişmiş: notasyon dışa/içe aktarma",
+    "pvpSpectators": "{n} izleyici",
+    "pvpUndoWaiting": "Geri alma onayı bekleniyor…"
   },
   "ar": {
     "name": "العربية",
@@ -2614,8 +2662,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -2742,7 +2790,11 @@ const messages = {
     "copiedFallback": "حدّد الرابط أدناه وانسخه.",
     "errorEscapeMsg": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
     "errorReload": "إعادة التحميل",
-    "errorReset": "إعادة الضبط"
+    "errorReset": "إعادة الضبط",
+    "captureProtectedToast": "هذا الحجر محمي داخل طاحونة — اختر حجرًا آخر.",
+    "ioAdvancedTitle": "متقدم: تصدير واستيراد التدوين",
+    "pvpSpectators": "{n} مشاهد",
+    "pvpUndoWaiting": "بانتظار موافقة الخصم على التراجع…"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2825,8 +2877,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -2953,7 +3005,11 @@ const messages = {
     "copiedFallback": "नीचे दिए गए लिंक को चुनकर कॉपी करें।",
     "errorEscapeMsg": "एक अप्रत्याशित त्रुटि हुई। आप रीलोड या सेटिंग्स रीसेट कर सकते हैं।",
     "errorReload": "रीलोड करें",
-    "errorReset": "सेटिंग्स रीसेट करें"
+    "errorReset": "सेटिंग्स रीसेट करें",
+    "captureProtectedToast": "यह मोहरा मिल में सुरक्षित है — कोई दूसरा मोहरा चुनें।",
+    "ioAdvancedTitle": "उन्नत: नोटेशन निर्यात और आयात",
+    "pvpSpectators": "{n} दर्शक",
+    "pvpUndoWaiting": "प्रतिद्वंद्वी की पूर्ववत स्वीकृति की प्रतीक्षा…"
   },
   "bn": {
     "name": "বাংলা",
@@ -3036,8 +3092,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -3164,7 +3220,11 @@ const messages = {
     "copiedFallback": "নিচের লিঙ্কটি নির্বাচন করে কপি করুন।",
     "errorEscapeMsg": "একটি অপ্রত্যাশিত ত্রুটি হয়েছে। রিলোড বা সেটিংস রিসেট করতে পারেন।",
     "errorReload": "রিলোড",
-    "errorReset": "রিসেট করুন"
+    "errorReset": "রিসেট করুন",
+    "captureProtectedToast": "এই গুটিটি মিলে সুরক্ষিত — অন্য একটি গুটি বেছে নিন।",
+    "ioAdvancedTitle": "উন্নত: নোটেশন এক্সপোর্ট ও ইমপোর্ট",
+    "pvpSpectators": "{n} দর্শক",
+    "pvpUndoWaiting": "প্রতিপক্ষের পূর্বাবস্থার অনুমতির অপেক্ষায়…"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3247,8 +3307,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -3375,7 +3435,11 @@ const messages = {
     "copiedFallback": "Pilih dan salin tautan di bawah.",
     "errorEscapeMsg": "Terjadi kesalahan tak terduga. Anda dapat memuat ulang atau mereset setelan.",
     "errorReload": "Muat ulang",
-    "errorReset": "Reset setelan"
+    "errorReset": "Reset setelan",
+    "captureProtectedToast": "Batu itu terlindungi dalam mill — pilih batu lawan lainnya.",
+    "ioAdvancedTitle": "Lanjutan: ekspor & impor notasi",
+    "pvpSpectators": "{n} penonton",
+    "pvpUndoWaiting": "Menunggu persetujuan lawan untuk urungkan…"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3458,8 +3522,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -3586,7 +3650,11 @@ const messages = {
     "copiedFallback": "Chọn và sao chép liên kết bên dưới.",
     "errorEscapeMsg": "Đã xảy ra lỗi không mong muốn. Bạn có thể tải lại hoặc đặt lại cài đặt.",
     "errorReload": "Tải lại",
-    "errorReset": "Đặt lại cài đặt"
+    "errorReset": "Đặt lại cài đặt",
+    "captureProtectedToast": "Quân này đang trong cối xay nên được bảo vệ — hãy chọn quân khác.",
+    "ioAdvancedTitle": "Nâng cao: xuất & nhập biên bản",
+    "pvpSpectators": "{n} đang xem",
+    "pvpUndoWaiting": "Đang chờ đối thủ đồng ý đi lại…"
   },
   "th": {
     "name": "ไทย",
@@ -3669,8 +3737,8 @@ const messages = {
     "endgameDesc": "Place stones freely and play or share any position",
     "notationTitle": "Save / Load & Share",
     "notationDesc": "Export or paste-import notation and board codes",
-    "resumeAiFromHere": "▶ Let AI move",
-    "backToStudy": "↩ Back to study",
+    "resumeAiFromHere": "Let AI move",
+    "backToStudy": "Back to study",
     "setupErase": "Erase",
     "setupWhiteHand": "White hand",
     "setupBlackHand": "Black hand",
@@ -3797,7 +3865,11 @@ const messages = {
     "copiedFallback": "เลือกและคัดลอกลิงก์ด้านล่าง",
     "errorEscapeMsg": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
     "errorReload": "โหลดใหม่",
-    "errorReset": "รีเซ็ตการตั้งค่า"
+    "errorReset": "รีเซ็ตการตั้งค่า",
+    "captureProtectedToast": "หมากนี้อยู่ในแถวสามและได้รับการคุ้มครอง — เลือกหมากอื่น",
+    "ioAdvancedTitle": "ขั้นสูง: ส่งออกและนำเข้าบันทึกเกม",
+    "pvpSpectators": "ผู้ชม {n}",
+    "pvpUndoWaiting": "กำลังรอคู่แข่งอนุมัติการย้อนกลับ…"
   }
 };
 
