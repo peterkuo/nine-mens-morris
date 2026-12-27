@@ -80,3 +80,20 @@
   - `node tools/offline.mjs` 重建離線單檔通過。
   - `node --test tools/verify.mjs tests/audit-differential.mjs tests/audit-invariants.mjs tests/audit-tactics.mjs tests/audit-p2p.mjs`：**32/32 PASS**（新增 P2P 悔棋重放與中途觀戰序號同步整合測試）。
   - `stability-lint nine-mens-morris`：**0 error(s), 0 warn(s)**；`stability-smoke nine-mens-morris`：**5/5 gates PASS**。
+
+## v004 對齊 TWO-PLAYER-GAME-SPEC v2 + R163 護眼配色（2026-12-27）
+- **版號與預設難度**：升至 `v004`；依 R106 將預設難度調為新手友善 Lv.2（`config.js`）。
+- **R163 護眼背景與功能區配色**：於「？」偏好設定新增 6 組校準預設色票（暖米白／羊皮紙／豆沙綠／霧藍冷灰／書房深茶木／深夜炭墨）與自訂 `<input type="color">`（依相對亮度自動推導 `--surface`/`--btn`/`--line`/`--ink`/`--danger` 高對比，深色模式棋盤僅微降亮度濾鏡防刺眼），持久化於 `nmm:theme`，並補齊全部 18 語系翻譯。
+- **手機 `390×844` 5 層 Flex 硬閘門**：手機直向重排為 `.topbar`（44px）→ `.status-bar` → `.board-stage`（`flex: 0 0 auto`）→ `#moveLog`（唯一 `flex: 1 1 auto`）→ `#playBar`（貼底、6 顆按鈕全 44px）。
+- **v2 體驗與 R117/R099**：
+  - 新增 `#evalBar` 細長勝率條（桌機 12px 垂直／手機 4px 水平，實測開關 0px 擠移）＋ `#evalPulse` 思考脈衝點；`#evalProfileSelect` 移出 `#playBar` 收進 `#evalSummary` 標題列。
+  - 猜招升級：防洩題自動暫停評估箭頭、分級提示、`看正解` 揭曉閉環、±3% 好手同認、不灌水首答命中率、不破梗 `#challenge=...` 分享挑戰題連結。
+  - 賽後 3 大關鍵失誤覆盤（手動背景掃描進度條＋SVG 勝率曲線＋點擊重練）與 `nmm:mistakes:v1` 本機錯題本分頁（`#studyDialog`）。
+  - 移動／飛子階段支援 Pointer 拖曳（上偏 30px 避免拇指遮擋，`touch-action: none`），保留點擊兩下模式。
+  - 進行中開新局、認輸、清空擺陣、清空錯題本、切換規則皆加 3 秒兩段確認（R099）；修復 `app.js` `i18n-raw-key-fallback` 警告。
+- **驗收結果（v004）**：
+  - `node tools/offline.mjs` 重建離線單檔通過。
+  - `node --test tools/verify.mjs tests/audit-differential.mjs tests/audit-invariants.mjs tests/audit-tactics.mjs tests/audit-p2p.mjs`：**32/32 PASS**。
+  - `stability-lint nine-mens-morris`：**0 error(s), 0 warn(s)**。
+  - `stability-smoke nine-mens-morris`：**8/8 gates PASS**。
+  - 無頭 Edge v2 驗證：手機 `.topbar=44px`、按鈕全 `44px`、`overflow=false`、`overlap=false`、`evalShift=(0,0)px`、6 色票與自訂深色推導正常、桌機棋盤 `578×578`、0 錯誤。

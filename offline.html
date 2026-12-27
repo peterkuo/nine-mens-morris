@@ -16,16 +16,30 @@
   --bg: #f4f1e8;
   --surface: #fbf9f3;
   --surface-alt: #ece6d8;
+  --btn: #fbf9f3;
+  --btn-hover: #ece6d8;
   --ink: #2c2a26;
   --muted: #59544b;
   --accent: #38574a;
   --accent-soft: #e3ece7;
+  --accent-ink: #1f392e;
+  --accent-border: #9cb9ab;
+  --accent-on: #ffffff;
   --danger: #b52b27;
   --danger-soft: #fae8e7;
+  --danger-border: #e4b5b3;
   --line: #d8d0be;
   --border: var(--line);
+  --input-bg: #ffffff;
   --board-bg: #e7d9bc;
+  --board-border: #c3ad85;
   --board-line: #4d3e2e;
+  --board-filter: none;
+  --banner-bg: #fff5e5;
+  --banner-border: #e4c48a;
+  --banner-ink: #3a2b12;
+  --eval-white: #f7f4ed;
+  --eval-black: #2e2b26;
   --radius: 12px;
   --tap-min: 44px;
   --shadow: 0 4px 16px rgba(44, 42, 38, 0.11);
@@ -125,7 +139,7 @@ select, button, input, textarea {
   min-height: var(--tap-min);
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--btn);
   padding: 0 10px;
   cursor: pointer;
   white-space: nowrap;
@@ -133,7 +147,7 @@ select, button, input, textarea {
 
 .top-controls select:hover,
 .top-controls button:hover {
-  background: var(--surface-alt);
+  background: var(--btn-hover);
 }
 
 #language {
@@ -141,7 +155,7 @@ select, button, input, textarea {
   min-height: var(--tap-min);
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--btn);
   padding: 0 10px;
   cursor: pointer;
 }
@@ -167,7 +181,7 @@ select, button, input, textarea {
   font-size: 0.76rem;
   font-weight: 700;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
   padding: 6px 9px;
   border-radius: 9px;
   white-space: nowrap;
@@ -176,16 +190,69 @@ select, button, input, textarea {
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(304px, 344px);
+  grid-auto-rows: max-content;
+  gap: 8px 16px;
   align-items: start;
 }
 
 .board-col {
+  grid-column: 1;
+  grid-row: 1 / span 12;
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+}
+
+.workspace > .status-bar,
+.workspace > #evalSummary,
+.workspace > #reviewPanel,
+.workspace > #pvpConsentBanner,
+.workspace > #copyFallbackRow,
+.workspace > #moveLog,
+.workspace > #setupBar,
+.workspace > #studyBar,
+.workspace > #playBar {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.board-frame {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.eval-bar {
+  flex: 0 0 12px;
+  width: 12px;
+  background: var(--eval-black);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: opacity 160ms ease;
+}
+
+.eval-bar.eval-bar-hidden {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.eval-bar-fill {
+  width: 100%;
+  height: var(--eval-pct, 50%);
+  background: var(--eval-white);
+  transition: height 220ms ease, width 220ms ease;
 }
 
 .hand-tray {
@@ -247,23 +314,29 @@ select, button, input, textarea {
 }
 
 .board-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
   background: var(--board-bg);
-  border: 1.5px solid #c3ad85;
+  border: 1.5px solid var(--board-border);
   border-radius: 14px;
   padding: 10px;
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   width: 100%;
-  max-width: 540px;
+  max-width: 600px;
   margin: 0 auto;
+  filter: var(--board-filter);
   user-select: none;
   -webkit-user-select: none;
-  touch-action: manipulation;
+  touch-action: none;
 }
 
 #boardSvg {
   display: block;
   width: 100%;
   height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .side-col {
@@ -318,19 +391,147 @@ select, button, input, textarea {
 
 .eval-summary {
   background: var(--accent-soft);
-  border: 1px solid #bfd3c8;
+  border: 1px solid var(--accent-border);
   border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 0.86rem;
-  color: #1f392e;
+  padding: 8px 10px;
+  font-size: 0.84rem;
+  color: var(--accent-ink);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
+.eval-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.eval-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.eval-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+  animation: evalPulseDot 0.9s ease-in-out infinite;
+}
+
+@keyframes evalPulseDot {
+  0%, 100% { transform: scale(0.85); opacity: 0.45; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+.eval-prof-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+.eval-mini-sel {
+  min-height: 32px;
+  padding: 2px 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  background: var(--btn);
+  color: var(--ink);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.review-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.small-close {
+  min-width: 34px;
+  min-height: 34px;
+  width: 34px;
+  height: 34px;
+  font-size: 1.05rem;
+}
+
+.review-progress-wrap {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.review-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 120ms linear;
+}
+
+.review-chart {
+  width: 100%;
+  height: 64px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: block;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.review-item {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--btn);
+  color: var(--ink);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-item:hover { background: var(--btn-hover); }
+.review-drop { color: var(--danger); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 .pvp-banner {
-  background: #fff5e5;
-  border: 1px solid #e4c48a;
+  background: var(--banner-bg);
+  border: 1px solid var(--banner-border);
+  color: var(--banner-ink);
   border-radius: 10px;
   padding: 8px 12px;
   display: flex;
@@ -363,11 +564,6 @@ select, button, input, textarea {
 }
 
 .eval-slot {
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-}
-
-.eval-slot.eval-collapsed,
-.eval-slot:has(#evalProfileSelect[hidden]) {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -382,7 +578,7 @@ select, button, input, textarea {
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--btn);
   padding: 6px 8px;
   cursor: pointer;
   display: inline-flex;
@@ -398,7 +594,7 @@ select, button, input, textarea {
 
 .action-bar button:hover:not(:disabled),
 .study-controls button:hover:not(:disabled) {
-  background: var(--surface-alt);
+  background: var(--btn-hover);
 }
 
 .action-bar button:disabled,
@@ -412,8 +608,14 @@ select, button, input, textarea {
 .pill-btn[aria-pressed="true"],
 .seg-btn[aria-pressed="true"] {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
   border-color: var(--accent);
+}
+
+.confirm-armed {
+  background: var(--danger) !important;
+  color: #ffffff !important;
+  border-color: var(--danger) !important;
 }
 
 .move-log {
@@ -443,7 +645,7 @@ select, button, input, textarea {
 
 .move-chip.current {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
   border-color: var(--accent);
 }
 
@@ -509,7 +711,8 @@ select, button, input, textarea {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 2px 4px;
-  background: #fff;
+  background: var(--input-bg);
+  color: var(--ink);
   text-align: center;
 }
 
@@ -563,7 +766,7 @@ select, button, input, textarea {
 .primary-btn {
   min-height: var(--tap-min);
   background: var(--accent) !important;
-  color: #fff !important;
+  color: var(--accent-on) !important;
   border-color: var(--accent) !important;
   border-radius: 10px;
   padding: 9px 14px;
@@ -575,7 +778,7 @@ select, button, input, textarea {
   min-height: var(--tap-min);
   background: var(--danger-soft) !important;
   color: var(--danger) !important;
-  border-color: #e4b5b3 !important;
+  border-color: var(--danger-border) !important;
   border-radius: 10px;
   padding: 8px 12px;
   font-weight: 600;
@@ -717,11 +920,11 @@ dialog::backdrop {
 .export-card span { font-size: 0.78rem; color: var(--muted); }
 .primary-soft-card {
   background: var(--accent-soft);
-  border-color: #9cb9ab;
-  color: #1f392e;
+  border-color: var(--accent-border);
+  color: var(--accent-ink);
 }
-.primary-soft-card:hover { background: #d5e3dc; }
-.primary-soft-card span { color: #2b4e3f; }
+.primary-soft-card:hover { background: var(--btn-hover); }
+.primary-soft-card span { color: var(--accent-ink); opacity: 0.9; }
 
 .export-pair-card {
   border: 1px solid var(--border);
@@ -794,7 +997,8 @@ textarea#importInput {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 8px 10px;
-  background: #fff;
+  background: var(--input-bg);
+  color: var(--ink);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 0.84rem;
   resize: vertical;
@@ -852,7 +1056,8 @@ textarea#importInput {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 6px 10px;
-  background: #fff;
+  background: var(--input-bg);
+  color: var(--ink);
   font-size: 1.1rem;
   letter-spacing: 0.12em;
   text-align: center;
@@ -864,7 +1069,89 @@ textarea#importInput {
   border-radius: 9px;
   padding: 7px 10px;
   margin-bottom: 8px;
-  background: #fff;
+  background: var(--input-bg);
+  color: var(--ink);
+}
+
+.study-mistake-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+}
+
+.theme-pref {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.theme-pref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-current {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.theme-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-swatch {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
+  padding: 0;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: var(--sw, #f4f1e8);
+  cursor: pointer;
+  position: relative;
+}
+
+.theme-swatch[aria-checked="true"] {
+  border-color: var(--sw-ring, var(--accent));
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw-ring, var(--accent));
+}
+
+.theme-custom-wrap {
+  min-height: var(--tap-min);
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--btn);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-custom-wrap input[type="color"] {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
 }
 
 .study-cats {
@@ -980,14 +1267,14 @@ textarea#importInput {
   min-height: var(--tap-min);
   padding: 8px 14px;
   border-radius: 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--accent-border);
   background: var(--accent-soft);
-  color: #1f392e;
+  color: var(--accent-ink);
   font-weight: 600;
   text-decoration: none;
 }
 
-#offline:hover { background: #d5e3dc; }
+#offline:hover { background: var(--btn-hover); }
 
 #update {
   min-height: var(--tap-min);
@@ -1023,29 +1310,37 @@ footer {
 
 footer a { color: var(--accent); }
 
-/* Mobile Portrait (390x844 and narrow viewports) - 0px horizontal overflow */
+/* Mobile Portrait (390x844 and narrow viewports) - 5-layer Flex vertical stack */
 @media (max-width: 860px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+  .layout {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    padding: calc(env(safe-area-inset-top, 0px) + 6px) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    gap: 4px;
   }
-  .board-wrap {
-    max-width: 100%;
-    padding: 6px;
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 4px;
   }
   .topbar {
+    flex: 0 0 auto;
     flex-wrap: nowrap;
-    gap: 6px;
+    max-height: 52px;
+    gap: 5px;
   }
   .title-group {
     flex: 1 1 auto;
     min-width: 0;
     flex-wrap: nowrap;
-    gap: 5px;
+    gap: 4px;
     align-items: center;
   }
   #appTitle {
-    font-size: 1rem;
+    font-size: 0.98rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1057,21 +1352,115 @@ footer a { color: var(--accent); }
     width: auto;
     flex: 0 0 auto;
     flex-wrap: nowrap;
-    gap: 5px;
+    gap: 4px;
   }
   #levelSelect {
     min-width: 0;
-    max-width: 118px;
+    max-width: 110px;
     padding: 0 6px;
-    font-size: 0.84rem;
-  }
-  .hand-tray {
-    padding: 4px 10px;
-    min-height: 32px;
+    font-size: 0.82rem;
   }
   .status-bar {
-    padding: 8px 10px;
-    min-height: 52px;
+    order: 1;
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 4px 10px;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .status-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    overflow: hidden;
+  }
+  #statusText {
+    font-size: 0.86rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rule-tag {
+    display: none;
+  }
+  .board-col {
+    order: 2;
+    flex: 0 0 auto;
+    gap: 3px;
+    width: 100%;
+  }
+  .board-frame {
+    flex-direction: column;
+    gap: 3px;
+    max-width: 100%;
+  }
+  .eval-bar {
+    flex: 0 0 4px;
+    width: 100%;
+    height: 4px;
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+  .eval-bar-fill {
+    height: 100%;
+    width: var(--eval-pct, 50%);
+  }
+  .board-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    padding: 4px;
+  }
+  #boardSvg {
+    width: 100%;
+    max-height: 44dvh;
+    height: auto;
+    margin: 0 auto;
+  }
+  .hand-tray {
+    padding: 2px 8px;
+    min-height: 24px;
+  }
+  .hand-dot {
+    width: 10px;
+    height: 10px;
+  }
+  .hand-label, .hand-count {
+    font-size: 0.76rem;
+  }
+  .workspace > #evalSummary,
+  .workspace > #reviewPanel,
+  .workspace > #pvpConsentBanner,
+  .workspace > #copyFallbackRow {
+    order: 3;
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+  .workspace > #moveLog,
+  .workspace > #setupBar,
+  .workspace > #studyBar {
+    order: 4;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    padding: 6px 8px;
+  }
+  .workspace > #playBar {
+    order: 5;
+    flex: 0 0 auto;
+    gap: 4px;
+    padding-bottom: max(2px, env(safe-area-inset-bottom));
+  }
+  #playBar button {
+    height: 44px;
+    min-height: 44px;
+    max-height: 56px;
+    padding: 4px 6px;
+    font-size: 0.84rem;
   }
   .study-controls .btn-label {
     display: none;
@@ -1110,15 +1499,33 @@ footer a { color: var(--accent); }
     </header>
 
     <div class="workspace">
-      <section class="board-col" aria-label="Nine Men's Morris Board">
+      <div class="status-bar" role="status" aria-live="polite">
+        <div class="status-main">
+          <span id="statusText"></span>
+          <span id="ruleTag" class="rule-tag"></span>
+        </div>
+        <div class="status-right">
+          <button id="reviewBtn" type="button" class="mini-pill" hidden data-text="reviewBtn">Find 3 blunders</button>
+          <button id="resumeAiBtn" type="button" class="mini-pill" hidden data-text="resumeAiFromHere">Let AI move</button>
+          <button id="backToStudyBtn" type="button" class="mini-pill" hidden data-text="backToStudy">Back to study</button>
+          <span id="statusMeta" dir="ltr"></span>
+        </div>
+      </div>
+
+      <section class="board-col board-stage" aria-label="Nine Men's Morris Board">
         <div class="hand-tray" id="topHandTray" aria-label="Top player stones">
           <span class="hand-label" id="topHandLabel"></span>
           <div class="hand-dots" id="topHandDots"></div>
           <span class="hand-count" id="topHandCount" dir="ltr"></span>
         </div>
 
-        <div id="boardWrap" class="board-wrap">
-          <svg id="boardSvg" viewBox="0 0 460 460" role="application" aria-label="Nine Men's Morris board"></svg>
+        <div class="board-frame">
+          <div id="evalBar" class="eval-bar eval-bar-hidden" role="img" aria-label="Evaluation bar" title="">
+            <div id="evalBarFill" class="eval-bar-fill"></div>
+          </div>
+          <div id="boardWrap" class="board-wrap">
+            <svg id="boardSvg" viewBox="0 0 460 460" role="application" aria-label="Nine Men's Morris board"></svg>
+          </div>
         </div>
 
         <div class="hand-tray" id="bottomHandTray" aria-label="Bottom player stones">
@@ -1128,142 +1535,154 @@ footer a { color: var(--accent); }
         </div>
       </section>
 
-      <section class="side-col" aria-label="Game status and controls">
-        <div class="status-bar" role="status" aria-live="polite">
-          <div class="status-main">
-            <span id="statusText"></span>
-            <span id="ruleTag" class="rule-tag"></span>
-          </div>
-          <div class="status-right">
-            <button id="resumeAiBtn" type="button" class="mini-pill" hidden data-text="resumeAiFromHere">Let AI move</button>
-            <button id="backToStudyBtn" type="button" class="mini-pill" hidden data-text="backToStudy">Back to study</button>
-            <span id="statusMeta" dir="ltr"></span>
-          </div>
-        </div>
-
-        <div id="evalSummary" class="eval-summary" hidden></div>
-
-        <div id="pvpConsentBanner" class="pvp-banner" hidden role="alert">
-          <span id="pvpConsentText"></span>
-          <div class="pvp-banner-actions">
-            <button id="pvpDeclineBtn" type="button" class="small-btn" data-text="pvpDecline">Decline</button>
-            <button id="pvpAcceptBtn" type="button" class="small-btn primary-btn" data-text="pvpAccept">Accept</button>
-          </div>
-        </div>
-
-        <div id="copyFallbackRow" class="copy-fallback" hidden>
-          <span id="copyFallbackLabel"></span>
-          <input id="copyFallbackInput" type="text" readonly dir="ltr">
-          <button id="copyFallbackClose" type="button" class="icon-close" aria-label="Close">×</button>
-        </div>
-
-        <nav id="playBar" class="action-bar" aria-label="Game controls">
-          <div class="move-slot">
-            <button id="undoBtn" type="button">
-              <span class="btn-icon" aria-hidden="true">↶</span>
-              <span class="btn-label" data-text="undo">Undo</span>
-            </button>
-            <button id="redoBtn" type="button">
-              <span class="btn-icon" aria-hidden="true">↷</span>
-              <span class="btn-label" data-text="redo">Forward</span>
-            </button>
-            <button id="swapBtn" type="button">
-              <span class="btn-icon" aria-hidden="true">⇅</span>
-              <span class="btn-label" data-text="swap">Swap</span>
-            </button>
-          </div>
-          <div id="evalSlot" class="eval-slot eval-collapsed">
-            <button id="evalBtn" type="button" aria-pressed="false">
-              <span class="btn-icon" aria-hidden="true">◎</span>
-              <span class="btn-label" data-text="evaluate">Evaluate</span>
-            </button>
-            <select id="evalProfileSelect" class="eval-mini-sel" aria-label="Evaluation strength" hidden>
+      <div id="evalSummary" class="eval-summary" hidden>
+        <div class="eval-head">
+          <span class="eval-title-wrap">
+            <span id="evalPulse" class="eval-pulse" aria-hidden="true" hidden></span>
+            <span id="evalSummaryText"></span>
+          </span>
+          <label class="eval-prof-label">
+            <span data-text="evalStrengthLabel">Strength</span>
+            <select id="evalProfileSelect" class="eval-mini-sel" aria-label="Evaluation strength">
               <option value="fast" data-text="evalFast">Fast</option>
               <option value="deep" data-text="evalDeep">Deep</option>
               <option value="ultra" data-text="evalUltra">Max</option>
             </select>
-          </div>
-          <div id="bottomEndSlot" class="end-slot">
-            <button id="newGameQuickBtn" type="button" aria-haspopup="dialog">
-              <span class="btn-icon" aria-hidden="true">↺</span>
-              <span class="btn-label" data-text="newGameShort">New game</span>
-            </button>
-            <button id="menuBtn" type="button" aria-haspopup="dialog">
-              <span class="btn-icon" aria-hidden="true">☰</span>
-              <span class="btn-label" data-text="modesMenu">Modes</span>
-            </button>
-          </div>
-        </nav>
+          </label>
+        </div>
+      </div>
 
-        <section id="setupBar" class="setup-bar" hidden aria-label="Endgame setup">
-          <div class="setup-header">
-            <div class="setup-toggles">
-              <button id="setupToolW" type="button" class="pill-btn" aria-pressed="true" data-text="sideWhite">White</button>
-              <button id="setupToolB" type="button" class="pill-btn" aria-pressed="false" data-text="sideBlack">Black</button>
-              <button id="setupToolErase" type="button" class="pill-btn" aria-pressed="false" data-text="setupErase">Erase</button>
-              <button id="setupTurnBtn" type="button" class="pill-btn"></button>
-              <button id="setupFlyBtn" type="button" class="pill-btn"></button>
-            </div>
-            <div class="setup-hands">
-              <label class="hand-input-row">
-                <span data-text="setupWhiteHand">White hand</span>
-                <input id="setupWHand" type="number" min="0" max="9" value="0">
-              </label>
-              <label class="hand-input-row">
-                <span data-text="setupBlackHand">Black hand</span>
-                <input id="setupBHand" type="number" min="0" max="9" value="0">
-              </label>
-            </div>
-            <span class="setup-hint" id="setupHint" data-text="setupHint">Tap a point to place or erase stones.</span>
-          </div>
-          <div class="setup-actions">
-            <button id="setupClearBtn" type="button" data-text="setupClear">Clear</button>
-            <button id="setupShareBtn" type="button" data-text="shareEndgame">Share</button>
-            <button id="setupCancelBtn" type="button" data-text="cancel">Cancel</button>
-            <button id="setupStartBtn" type="button" class="primary-btn" data-text="setupStart">Start</button>
-          </div>
-        </section>
-
-        <section id="studyBar" class="study-bar" hidden aria-label="Study mode">
-          <div class="study-head">
-            <strong id="studyTitle"></strong>
-            <p id="studyNote" class="study-note" hidden></p>
-          </div>
-          <div id="studyMoves" class="study-moves" role="listbox" aria-label="Study move list"></div>
-          <div class="study-controls">
-            <button id="studyFirstBtn" type="button" aria-label="Start">
-              <span class="btn-icon" aria-hidden="true">⏮</span>
-              <span class="btn-label" data-text="studyStartChip">Start</span>
-            </button>
-            <button id="studyPrevBtn" type="button" aria-label="Previous">
-              <span class="btn-icon" aria-hidden="true">←</span>
-              <span class="btn-label" data-text="studyPrev">Prev</span>
-            </button>
-            <button id="studyPlayBtn" type="button" aria-pressed="false" aria-label="Play">
-              <span class="btn-icon" aria-hidden="true">▶</span>
-              <span class="btn-label" data-text="studyPlay">Play</span>
-            </button>
-            <button id="studyNextBtn" type="button" aria-label="Next">
-              <span class="btn-icon" aria-hidden="true">→</span>
-              <span class="btn-label" data-text="studyNext">Next</span>
-            </button>
-            <button id="studyEvalBtn" type="button" aria-pressed="false">
-              <span class="btn-icon" aria-hidden="true">◎</span>
-              <span class="btn-label" data-text="evaluate">Evaluate</span>
-            </button>
-          </div>
-          <div class="study-pills">
-            <button id="studyGuessBtn" type="button" class="pill-btn" aria-pressed="false" data-text="studyGuessMode">Guess move</button>
-            <button id="studyTakeoverBtn" type="button" class="pill-btn" data-text="studyTakeover">Play from here</button>
-            <button id="studyShareBtn" type="button" class="pill-btn" data-text="studyShare">Share</button>
-            <button id="studyListBtn" type="button" class="pill-btn" data-text="studyLibrary">Library</button>
-            <button id="studyExitBtn" type="button" class="pill-btn" data-text="studyExit">Exit</button>
-          </div>
-          <p id="studyStatus" class="inline-status" role="status"></p>
-        </section>
-
-        <div id="moveLog" class="move-log" aria-label="Move history"></div>
+      <section id="reviewPanel" class="review-panel" hidden aria-label="Post-game review">
+        <div class="review-head">
+          <strong data-text="reviewTitle">Key blunders review</strong>
+          <button id="reviewCloseBtn" type="button" class="icon-close small-close" aria-label="Close">×</button>
+        </div>
+        <div id="reviewProgressWrap" class="review-progress-wrap" hidden>
+          <div id="reviewProgressBar" class="review-progress-bar"></div>
+        </div>
+        <p id="reviewStatus" class="inline-status" role="status"></p>
+        <svg id="reviewChart" class="review-chart" viewBox="0 0 280 64" hidden aria-label="Win-rate curve"></svg>
+        <div id="reviewList" class="review-list"></div>
       </section>
+
+      <div id="pvpConsentBanner" class="pvp-banner" hidden role="alert">
+        <span id="pvpConsentText"></span>
+        <div class="pvp-banner-actions">
+          <button id="pvpDeclineBtn" type="button" class="small-btn" data-text="pvpDecline">Decline</button>
+          <button id="pvpAcceptBtn" type="button" class="small-btn primary-btn" data-text="pvpAccept">Accept</button>
+        </div>
+      </div>
+
+      <div id="copyFallbackRow" class="copy-fallback" hidden>
+        <span id="copyFallbackLabel"></span>
+        <input id="copyFallbackInput" type="text" readonly dir="ltr">
+        <button id="copyFallbackClose" type="button" class="icon-close" aria-label="Close">×</button>
+      </div>
+
+      <div id="moveLog" class="move-log" aria-label="Move history"></div>
+
+      <section id="setupBar" class="setup-bar" hidden aria-label="Endgame setup">
+        <div class="setup-header">
+          <div class="setup-toggles">
+            <button id="setupToolW" type="button" class="pill-btn" aria-pressed="true" data-text="sideWhite">White</button>
+            <button id="setupToolB" type="button" class="pill-btn" aria-pressed="false" data-text="sideBlack">Black</button>
+            <button id="setupToolErase" type="button" class="pill-btn" aria-pressed="false" data-text="setupErase">Erase</button>
+            <button id="setupTurnBtn" type="button" class="pill-btn"></button>
+            <button id="setupFlyBtn" type="button" class="pill-btn"></button>
+          </div>
+          <div class="setup-hands">
+            <label class="hand-input-row">
+              <span data-text="setupWhiteHand">White hand</span>
+              <input id="setupWHand" type="number" min="0" max="9" value="0">
+            </label>
+            <label class="hand-input-row">
+              <span data-text="setupBlackHand">Black hand</span>
+              <input id="setupBHand" type="number" min="0" max="9" value="0">
+            </label>
+          </div>
+          <span class="setup-hint" id="setupHint" data-text="setupHint">Tap a point to place or erase stones.</span>
+        </div>
+        <div class="setup-actions">
+          <button id="setupClearBtn" type="button" data-text="setupClear">Clear</button>
+          <button id="setupShareBtn" type="button" data-text="shareEndgame">Share</button>
+          <button id="setupCancelBtn" type="button" data-text="cancel">Cancel</button>
+          <button id="setupStartBtn" type="button" class="primary-btn" data-text="setupStart">Start</button>
+        </div>
+      </section>
+
+      <section id="studyBar" class="study-bar" hidden aria-label="Study mode">
+        <div class="study-head">
+          <strong id="studyTitle"></strong>
+          <p id="studyNote" class="study-note" hidden></p>
+        </div>
+        <div id="studyMoves" class="study-moves" role="listbox" aria-label="Study move list"></div>
+        <div class="study-controls">
+          <button id="studyFirstBtn" type="button" aria-label="Start">
+            <span class="btn-icon" aria-hidden="true">⏮</span>
+            <span class="btn-label" data-text="studyStartChip">Start</span>
+          </button>
+          <button id="studyPrevBtn" type="button" aria-label="Previous">
+            <span class="btn-icon" aria-hidden="true">←</span>
+            <span class="btn-label" data-text="studyPrev">Prev</span>
+          </button>
+          <button id="studyPlayBtn" type="button" aria-pressed="false" aria-label="Play">
+            <span class="btn-icon" aria-hidden="true">▶</span>
+            <span class="btn-label" data-text="studyPlay">Play</span>
+          </button>
+          <button id="studyNextBtn" type="button" aria-label="Next">
+            <span class="btn-icon" aria-hidden="true">→</span>
+            <span class="btn-label" data-text="studyNext">Next</span>
+          </button>
+          <button id="studyEvalBtn" type="button" aria-pressed="false">
+            <span class="btn-icon" aria-hidden="true">◎</span>
+            <span class="btn-label" data-text="evaluate">Evaluate</span>
+          </button>
+        </div>
+        <div class="study-pills">
+          <button id="studyGuessBtn" type="button" class="pill-btn" aria-pressed="false" data-text="studyGuessMode">Guess move</button>
+          <button id="studyHintBtn" type="button" class="pill-btn" hidden data-text="studyHintBtn">Hint</button>
+          <button id="studyRevealBtn" type="button" class="pill-btn" hidden data-text="studyRevealBtn">Show solution</button>
+          <button id="studyTakeoverBtn" type="button" class="pill-btn" data-text="studyTakeover">Play from here</button>
+          <button id="studyChallengeBtn" type="button" class="pill-btn" data-text="studyChallengeShare">Share challenge</button>
+          <button id="studyShareBtn" type="button" class="pill-btn" data-text="studyShare">Share</button>
+          <button id="studyListBtn" type="button" class="pill-btn" data-text="studyLibrary">Library</button>
+          <button id="studyExitBtn" type="button" class="pill-btn" data-text="studyExit">Exit</button>
+        </div>
+        <p id="studyStatus" class="inline-status" role="status"></p>
+      </section>
+
+      <nav id="playBar" class="action-bar" aria-label="Game controls">
+        <div class="move-slot">
+          <button id="undoBtn" type="button">
+            <span class="btn-icon" aria-hidden="true">↶</span>
+            <span class="btn-label" data-text="undo">Undo</span>
+          </button>
+          <button id="redoBtn" type="button">
+            <span class="btn-icon" aria-hidden="true">↷</span>
+            <span class="btn-label" data-text="redo">Forward</span>
+          </button>
+          <button id="swapBtn" type="button">
+            <span class="btn-icon" aria-hidden="true">⇅</span>
+            <span class="btn-label" data-text="swap">Swap</span>
+          </button>
+        </div>
+        <div id="evalSlot" class="eval-slot">
+          <button id="evalBtn" type="button" aria-pressed="false">
+            <span class="btn-icon" aria-hidden="true">◎</span>
+            <span class="btn-label" data-text="evaluate">Evaluate</span>
+          </button>
+        </div>
+        <div id="bottomEndSlot" class="end-slot">
+          <button id="newGameQuickBtn" type="button" aria-haspopup="dialog">
+            <span class="btn-icon" aria-hidden="true">↺</span>
+            <span class="btn-label" data-text="newGameShort">New game</span>
+          </button>
+          <button id="menuBtn" type="button" aria-haspopup="dialog">
+            <span class="btn-icon" aria-hidden="true">☰</span>
+            <span class="btn-label" data-text="modesMenu">Modes</span>
+          </button>
+        </div>
+      </nav>
     </div>
   </main>
 
@@ -1291,6 +1710,24 @@ footer a { color: var(--accent); }
         <span data-text="soundLabel">Stone click sound</span>
         <input id="soundToggle" type="checkbox" checked>
       </label>
+      <div class="theme-pref">
+        <div class="theme-pref-head">
+          <span data-text="themeLabel">Background &amp; UI theme</span>
+          <span id="themeCurrentLabel" class="theme-current" dir="ltr"></span>
+        </div>
+        <div id="themeSwatches" class="theme-swatches" role="radiogroup" aria-label="Background theme">
+          <button type="button" class="theme-swatch" data-theme="warm" aria-label="Warm ivory" style="--sw:#f4f1e8;--sw-ring:#38574a"></button>
+          <button type="button" class="theme-swatch" data-theme="parchment" aria-label="Parchment" style="--sw:#dfd9cb;--sw-ring:#38574a"></button>
+          <button type="button" class="theme-swatch" data-theme="sage" aria-label="Sage green" style="--sw:#d3dfd4;--sw-ring:#2e5242"></button>
+          <button type="button" class="theme-swatch" data-theme="slate" aria-label="Cool slate" style="--sw:#d4dce3;--sw-ring:#2e4a62"></button>
+          <button type="button" class="theme-swatch" data-theme="walnut" aria-label="Dark walnut" style="--sw:#231f1b;--sw-ring:#8fb8a3"></button>
+          <button type="button" class="theme-swatch" data-theme="charcoal" aria-label="Charcoal night" style="--sw:#161918;--sw-ring:#8fb8a3"></button>
+          <label class="theme-custom-wrap" title="Custom color">
+            <input id="customThemeColor" type="color" value="#f4f1e8" aria-label="Custom background color">
+            <span data-text="themeCustom">Custom</span>
+          </label>
+        </div>
+      </div>
     </section>
 
     <section class="help-group">
@@ -1440,6 +1877,10 @@ SOFTWARE.</pre></details>
           <strong data-text="copyEndgameUrl">Copy board link</strong>
           <span data-text="copyEndgameUrlDesc">Opens directly at this position</span>
         </button>
+        <button id="ioChallengeBtn" type="button" class="export-card export-card-wide" hidden>
+          <strong data-text="studyChallengeShare">Share challenge</strong>
+          <span data-text="studyChallengeDesc">Hides the solution until solved or revealed</span>
+        </button>
       </div>
       <p id="exportStatus" class="inline-status" role="status"></p>
     </div>
@@ -1501,6 +1942,10 @@ SOFTWARE.</pre></details>
     </form>
     <input id="studySearch" type="search" class="study-search" autocomplete="off" spellcheck="false">
     <div id="studyCats" class="study-cats" role="tablist"></div>
+    <div id="studyMistakeBar" class="study-mistake-bar" hidden>
+      <span id="studyMistakeCount" class="muted"></span>
+      <button id="clearMistakesBtn" type="button" class="small-btn danger-btn" data-text="clearMistakes">Clear mistakes</button>
+    </div>
     <div id="studyList" class="study-list"></div>
   </dialog>
 
@@ -1637,7 +2082,7 @@ SOFTWARE.</pre></details>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -1856,7 +2301,45 @@ const messages = {
     "captureProtectedToast": "That stone is in a mill and protected — pick another.",
     "ioAdvancedTitle": "Advanced: notation export & import",
     "pvpSpectators": "{n} watching",
-    "pvpUndoWaiting": "Waiting for opponent to approve undo…"
+    "pvpUndoWaiting": "Waiting for opponent to approve undo…",
+    "themeLabel": "Background & UI theme",
+    "themeCustom": "Custom",
+    "themeWarm": "Warm ivory",
+    "themeParchment": "Parchment",
+    "themeSage": "Sage green",
+    "themeSlate": "Cool slate",
+    "themeWalnut": "Dark walnut",
+    "themeCharcoal": "Charcoal night",
+    "evalStrengthLabel": "Strength",
+    "reviewBtn": "Find 3 blunders",
+    "reviewTitle": "Key blunders review",
+    "reviewScanning": "Scanning move {cur}/{total}…",
+    "reviewNoBlunders": "No major blunders found in this game!",
+    "reviewSummary": "Top {n} biggest win-rate drops (tap to retry):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "Review complete.",
+    "studyCatMistakes": "Mistakes",
+    "clearMistakes": "Clear mistakes",
+    "mistakesEmpty": "No saved mistakes yet. Missed guesses and game blunders appear here.",
+    "mistakeCountLabel": "{n} saved mistake(s)",
+    "studyHintBtn": "Hint",
+    "studyRevealBtn": "Show solution",
+    "studyChallengeShare": "Share challenge",
+    "studyChallengeDesc": "Hides the solution until solved or revealed",
+    "studyChallengeTitle": "Shared Challenge",
+    "studyChallengeLoaded": "Challenge loaded! Find the best move (solution hidden).",
+    "studyChallengeSolved": "Challenge solved! Solution: {move}",
+    "studyGuessGood": "Great move! ({diff}% vs book {move})",
+    "studyGuessStats": "Accuracy: {ok}/{total}",
+    "studyHintPhasePlace": "Hint: try placing on point {hint}…",
+    "studyHintPhaseMove": "Hint: try moving stone from {from}.",
+    "studyHintCapture": "Hint: pick an unprotected opponent stone to complete the mill.",
+    "confirmAgain": "Tap again to confirm",
+    "confirmNewGame": "Tap again to start new game",
+    "confirmResign": "Tap again to resign",
+    "confirmClear": "Tap again to clear board",
+    "confirmRuleReset": "Tap again to restart with new rule",
+    "challengeCopiedToast": "Challenge link copied!"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -2071,7 +2554,45 @@ const messages = {
     "captureProtectedToast": "該子在三連線中受保護，請選其他敵子。",
     "ioAdvancedTitle": "進階：棋譜匯出與貼上匯入",
     "pvpSpectators": "觀戰 {n}",
-    "pvpUndoWaiting": "已送出悔棋請求，等待對手同意…"
+    "pvpUndoWaiting": "已送出悔棋請求，等待對手同意…",
+    "themeLabel": "背景與功能區配色",
+    "themeCustom": "自訂",
+    "themeWarm": "暖米白",
+    "themeParchment": "護眼羊皮紙",
+    "themeSage": "護眼豆沙綠",
+    "themeSlate": "霧藍冷灰",
+    "themeWalnut": "書房深茶木",
+    "themeCharcoal": "深夜炭墨",
+    "evalStrengthLabel": "深度",
+    "reviewBtn": "覆盤找 3 大失誤",
+    "reviewTitle": "賽後 3 大關鍵失誤覆盤",
+    "reviewScanning": "背景掃描第 {cur}/{total} 手…",
+    "reviewNoBlunders": "本局沒有明顯大失誤，下得相當穩健！",
+    "reviewSummary": "跌幅前 {n} 大失誤（點擊跳回該步重練）：",
+    "reviewMoveDrop": "第 {ply} 手 {move}（{from}% → {to}%）",
+    "reviewDone": "覆盤完成。",
+    "studyCatMistakes": "錯題本",
+    "clearMistakes": "清空錯題本",
+    "mistakesEmpty": "目前尚無錯題。猜招答錯與實戰大失誤會自動收錄於此。",
+    "mistakeCountLabel": "已收錄 {n} 題錯題",
+    "studyHintBtn": "提示",
+    "studyRevealBtn": "看正解",
+    "studyChallengeShare": "分享挑戰題",
+    "studyChallengeDesc": "隱藏後續棋譜，答完或主動揭曉才顯示答案",
+    "studyChallengeTitle": "好友挑戰題",
+    "studyChallengeLoaded": "已載入挑戰題！請直接在棋盤找出最佳著法（答案已隱藏）。",
+    "studyChallengeSolved": "挑戰成功！原譜正解：{move}",
+    "studyGuessGood": "好手同認！（與原譜 {move} 僅差 {diff}%）",
+    "studyGuessStats": "首答命中率：{ok}/{total}",
+    "studyHintPhasePlace": "提示：留意 {hint} 附近的關鍵落點。",
+    "studyHintPhaseMove": "提示：試著移動位於 {from} 的己方棋子。",
+    "studyHintCapture": "提示：成三後請點選未受保護的對手棋子。",
+    "confirmAgain": "再按一次確認",
+    "confirmNewGame": "再按一次確認開新局",
+    "confirmResign": "再按一次確認認輸",
+    "confirmClear": "再按一次確認清空",
+    "confirmRuleReset": "再按一次以新規則重開",
+    "challengeCopiedToast": "已複製挑戰題連結（不破梗）！"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2286,7 +2807,45 @@ const messages = {
     "captureProtectedToast": "该子在三连线中受保护，请选择其他敌子。",
     "ioAdvancedTitle": "进阶：棋谱导出与粘贴导入",
     "pvpSpectators": "观战 {n}",
-    "pvpUndoWaiting": "已发送悔棋请求，等待对手同意…"
+    "pvpUndoWaiting": "已发送悔棋请求，等待对手同意…",
+    "themeLabel": "背景与功能区配色",
+    "themeCustom": "自定义",
+    "themeWarm": "暖米白",
+    "themeParchment": "护眼羊皮纸",
+    "themeSage": "护眼豆沙绿",
+    "themeSlate": "雾蓝冷灰",
+    "themeWalnut": "书房深茶木",
+    "themeCharcoal": "深夜炭墨",
+    "evalStrengthLabel": "深度",
+    "reviewBtn": "复盘找 3 大失误",
+    "reviewTitle": "赛后 3 大关键失误复盘",
+    "reviewScanning": "后台扫描第 {cur}/{total} 步…",
+    "reviewNoBlunders": "本局没有明显大失误，下得相当稳健！",
+    "reviewSummary": "跌幅前 {n} 大失误（点击跳回该步重练）：",
+    "reviewMoveDrop": "第 {ply} 步 {move}（{from}% → {to}%）",
+    "reviewDone": "复盘完成。",
+    "studyCatMistakes": "错题本",
+    "clearMistakes": "清空错题本",
+    "mistakesEmpty": "目前暂无错题。猜招答错与实战大失误会自动收录于此。",
+    "mistakeCountLabel": "已收录 {n} 道错题",
+    "studyHintBtn": "提示",
+    "studyRevealBtn": "看正解",
+    "studyChallengeShare": "分享挑战题",
+    "studyChallengeDesc": "隐藏后续棋谱，答完或主动揭晓才显示答案",
+    "studyChallengeTitle": "好友挑战题",
+    "studyChallengeLoaded": "已载入挑战题！请直接在棋盘找出最佳走法（答案已隐藏）。",
+    "studyChallengeSolved": "挑战成功！原谱正解：{move}",
+    "studyGuessGood": "好手同认！（与原谱 {move} 仅差 {diff}%）",
+    "studyGuessStats": "首答命中率：{ok}/{total}",
+    "studyHintPhasePlace": "提示：留意 {hint} 附近的关键落点。",
+    "studyHintPhaseMove": "提示：试着移动位于 {from} 的己方棋子。",
+    "studyHintCapture": "提示：成三后请点选未受保护的对手棋子。",
+    "confirmAgain": "再按一次确认",
+    "confirmNewGame": "再按一次确认开新局",
+    "confirmResign": "再按一次确认认输",
+    "confirmClear": "再按一次确认清空",
+    "confirmRuleReset": "再按一次以新规则重开",
+    "challengeCopiedToast": "已复制挑战题链接（不剧透）！"
   },
   "ja": {
     "name": "日本語",
@@ -2501,7 +3060,45 @@ const messages = {
     "captureProtectedToast": "ミルの石は保護されています。別の相手の石を選んでください。",
     "ioAdvancedTitle": "詳細：棋譜の書き出しと読み込み",
     "pvpSpectators": "観戦 {n}",
-    "pvpUndoWaiting": "相手の待った承認を待っています…"
+    "pvpUndoWaiting": "相手の待った承認を待っています…",
+    "themeLabel": "背景とUI配色",
+    "themeCustom": "カスタム",
+    "themeWarm": "ウォームアイボリー",
+    "themeParchment": "羊皮紙",
+    "themeSage": "セージグリーン",
+    "themeSlate": "スレート",
+    "themeWalnut": "ウォールナット",
+    "themeCharcoal": "チャコール",
+    "evalStrengthLabel": "深さ",
+    "reviewBtn": "悪手3件を解析",
+    "reviewTitle": "終局レビュー（重大な悪手3件）",
+    "reviewScanning": "解析中 {cur}/{total}…",
+    "reviewNoBlunders": "大きな悪手は見つかりませんでした。",
+    "reviewSummary": "勝率低下の上位 {n} 手（タップで再挑戦）：",
+    "reviewMoveDrop": "{ply}手目 {move}（{from}% → {to}%）",
+    "reviewDone": "解析完了。",
+    "studyCatMistakes": "ミス集",
+    "clearMistakes": "ミス集を消去",
+    "mistakesEmpty": "保存されたミスはまだありません。",
+    "mistakeCountLabel": "{n} 件のミス",
+    "studyHintBtn": "ヒント",
+    "studyRevealBtn": "正解を見る",
+    "studyChallengeShare": "問題リンクを共有",
+    "studyChallengeDesc": "解答または公開まで答えを隠します",
+    "studyChallengeTitle": "共有チャレンジ",
+    "studyChallengeLoaded": "問題を読み込みました。最善手を見つけてください。",
+    "studyChallengeSolved": "正解！ {move}",
+    "studyGuessGood": "好手！（定石 {move} との差 {diff}%）",
+    "studyGuessStats": "正答率：{ok}/{total}",
+    "studyHintPhasePlace": "ヒント：{hint} 付近の要所に注目。",
+    "studyHintPhaseMove": "ヒント：{from} の石を動かしてみてください。",
+    "studyHintCapture": "ヒント：ミル完成後、保護されていない相手の石を選んでください。",
+    "confirmAgain": "もう一度押して確定",
+    "confirmNewGame": "もう一度押して新規対局",
+    "confirmResign": "もう一度押して投了",
+    "confirmClear": "もう一度押して消去",
+    "confirmRuleReset": "もう一度押してルール変更・再開",
+    "challengeCopiedToast": "問題リンクをコピーしました！"
   },
   "ko": {
     "name": "한국어",
@@ -2716,7 +3313,45 @@ const messages = {
     "captureProtectedToast": "밀을 이룬 돌은 보호됩니다. 다른 상대 돌을 선택하세요.",
     "ioAdvancedTitle": "고급: 기보 내보내기 및 가져오기",
     "pvpSpectators": "관전 {n}",
-    "pvpUndoWaiting": "상대의 무르기 승인을 기다리는 중…"
+    "pvpUndoWaiting": "상대의 무르기 승인을 기다리는 중…",
+    "themeLabel": "배경 및 UI 테마",
+    "themeCustom": "사용자 지정",
+    "themeWarm": "따뜻한 아이보리",
+    "themeParchment": "양피지",
+    "themeSage": "세이지 그린",
+    "themeSlate": "쿨 슬레이트",
+    "themeWalnut": "다크 월넛",
+    "themeCharcoal": "차콜 나이트",
+    "evalStrengthLabel": "깊이",
+    "reviewBtn": "실수 3수 복기",
+    "reviewTitle": "대국 복기 (주요 실수 3수)",
+    "reviewScanning": "{cur}/{total}수 분석 중…",
+    "reviewNoBlunders": "큰 실수가 없었습니다!",
+    "reviewSummary": "승률 하락 상위 {n}수 (눌러서 다시 두기):",
+    "reviewMoveDrop": "{ply}수 {move} ({from}% → {to}%)",
+    "reviewDone": "분석 완료.",
+    "studyCatMistakes": "오답노트",
+    "clearMistakes": "오답 비우기",
+    "mistakesEmpty": "저장된 오답이 없습니다.",
+    "mistakeCountLabel": "오답 {n}개",
+    "studyHintBtn": "힌트",
+    "studyRevealBtn": "정답 보기",
+    "studyChallengeShare": "문제 공유",
+    "studyChallengeDesc": "풀거나 공개하기 전까지 정답을 숨깁니다",
+    "studyChallengeTitle": "공유 챌린지",
+    "studyChallengeLoaded": "문제를 불러왔습니다. 최선의 수를 찾아보세요.",
+    "studyChallengeSolved": "성공! 정답: {move}",
+    "studyGuessGood": "좋은 수! (원보 {move} 대비 {diff}%)",
+    "studyGuessStats": "정확도: {ok}/{total}",
+    "studyHintPhasePlace": "힌트: {hint} 근처를 살펴보세요.",
+    "studyHintPhaseMove": "힌트: {from}의 돌을 움직여 보세요.",
+    "studyHintCapture": "힌트: 밀을 만든 뒤 보호되지 않은 상대 돌을 선택하세요.",
+    "confirmAgain": "한 번 더 눌러 확인",
+    "confirmNewGame": "한 번 더 눌러 새 게임",
+    "confirmResign": "한 번 더 눌러 기권",
+    "confirmClear": "한 번 더 눌러 초기화",
+    "confirmRuleReset": "한 번 더 눌러 규칙 변경 후 재시작",
+    "challengeCopiedToast": "문제 링크가 복사되었습니다!"
   },
   "es": {
     "name": "Español",
@@ -2931,7 +3566,45 @@ const messages = {
     "captureProtectedToast": "Esa ficha está protegida en un molino; elige otra.",
     "ioAdvancedTitle": "Avanzado: exportar e importar notación",
     "pvpSpectators": "{n} viendo",
-    "pvpUndoWaiting": "Esperando aprobación del oponente para deshacer…"
+    "pvpUndoWaiting": "Esperando aprobación del oponente para deshacer…",
+    "themeLabel": "Tema de fondo e interfaz",
+    "themeCustom": "Personalizado",
+    "themeWarm": "Marfil cálido",
+    "themeParchment": "Pergamino",
+    "themeSage": "Verde salvia",
+    "themeSlate": "Pizarra fría",
+    "themeWalnut": "Nogal oscuro",
+    "themeCharcoal": "Carbón nocturno",
+    "evalStrengthLabel": "Nivel",
+    "reviewBtn": "Buscar 3 errores",
+    "reviewTitle": "Revisión de 3 errores clave",
+    "reviewScanning": "Analizando {cur}/{total}…",
+    "reviewNoBlunders": "¡No se encontraron grandes errores!",
+    "reviewSummary": "Top {n} caídas de victoria (toca para practicar):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "Revisión completada.",
+    "studyCatMistakes": "Errores",
+    "clearMistakes": "Borrar errores",
+    "mistakesEmpty": "Aún no hay errores guardados.",
+    "mistakeCountLabel": "{n} error(es)",
+    "studyHintBtn": "Pista",
+    "studyRevealBtn": "Ver solución",
+    "studyChallengeShare": "Compartir reto",
+    "studyChallengeDesc": "Oculta la solución hasta acertar o revelar",
+    "studyChallengeTitle": "Reto compartido",
+    "studyChallengeLoaded": "Reto cargado. Encuentra la mejor jugada.",
+    "studyChallengeSolved": "¡Resuelto! Solución: {move}",
+    "studyGuessGood": "¡Buena jugada! ({diff}% frente a {move})",
+    "studyGuessStats": "Precisión: {ok}/{total}",
+    "studyHintPhasePlace": "Pista: mira cerca de {hint}.",
+    "studyHintPhaseMove": "Pista: mueve la ficha de {from}.",
+    "studyHintCapture": "Pista: quita una ficha rival no protegida.",
+    "confirmAgain": "Toca de nuevo para confirmar",
+    "confirmNewGame": "Toca de nuevo para nueva partida",
+    "confirmResign": "Toca de nuevo para rendirte",
+    "confirmClear": "Toca de nuevo para limpiar",
+    "confirmRuleReset": "Toca de nuevo para reiniciar con la regla",
+    "challengeCopiedToast": "¡Enlace de reto copiado!"
   },
   "pt": {
     "name": "Português",
@@ -3146,7 +3819,45 @@ const messages = {
     "captureProtectedToast": "Essa peça está protegida em um moinho; escolha outra.",
     "ioAdvancedTitle": "Avançado: exportar e importar notação",
     "pvpSpectators": "{n} assistindo",
-    "pvpUndoWaiting": "Aguardando aprovação do oponente para desfazer…"
+    "pvpUndoWaiting": "Aguardando aprovação do oponente para desfazer…",
+    "themeLabel": "Tema de fundo e UI",
+    "themeCustom": "Personalizado",
+    "themeWarm": "Marfim quente",
+    "themeParchment": "Pergaminho",
+    "themeSage": "Verde sálvia",
+    "themeSlate": "Ardósia fria",
+    "themeWalnut": "Nogueira escura",
+    "themeCharcoal": "Carvão noturno",
+    "evalStrengthLabel": "Nível",
+    "reviewBtn": "Achar 3 erros",
+    "reviewTitle": "Revisão dos 3 erros-chave",
+    "reviewScanning": "Analisando {cur}/{total}…",
+    "reviewNoBlunders": "Nenhum grande erro encontrado!",
+    "reviewSummary": "Maiores quedas ({n}): toque para praticar:",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "Revisão concluída.",
+    "studyCatMistakes": "Erros",
+    "clearMistakes": "Limpar erros",
+    "mistakesEmpty": "Nenhum erro salvo ainda.",
+    "mistakeCountLabel": "{n} erro(s)",
+    "studyHintBtn": "Dica",
+    "studyRevealBtn": "Ver solução",
+    "studyChallengeShare": "Compartilhar desafio",
+    "studyChallengeDesc": "Oculta a solução até acertar ou revelar",
+    "studyChallengeTitle": "Desafio compartilhado",
+    "studyChallengeLoaded": "Desafio carregado! Encontre o melhor lance.",
+    "studyChallengeSolved": "Resolvido! Solução: {move}",
+    "studyGuessGood": "Bom lance! ({diff}% vs {move})",
+    "studyGuessStats": "Precisão: {ok}/{total}",
+    "studyHintPhasePlace": "Dica: observe perto de {hint}.",
+    "studyHintPhaseMove": "Dica: mova a peça de {from}.",
+    "studyHintCapture": "Dica: remova uma peça adversária desprotegida.",
+    "confirmAgain": "Toque novamente para confirmar",
+    "confirmNewGame": "Toque novamente para novo jogo",
+    "confirmResign": "Toque novamente para desistir",
+    "confirmClear": "Toque novamente para limpar",
+    "confirmRuleReset": "Toque novamente para reiniciar com nova regra",
+    "challengeCopiedToast": "Link do desafio copiado!"
   },
   "fr": {
     "name": "Français",
@@ -3361,7 +4072,45 @@ const messages = {
     "captureProtectedToast": "Ce pion est protégé dans un moulin ; choisissez-en un autre.",
     "ioAdvancedTitle": "Avancé : exporter et importer la notation",
     "pvpSpectators": "{n} spectateurs",
-    "pvpUndoWaiting": "En attente de validation de l’annulation…"
+    "pvpUndoWaiting": "En attente de validation de l’annulation…",
+    "themeLabel": "Thème de fond et interface",
+    "themeCustom": "Personnalisé",
+    "themeWarm": "Ivoire chaud",
+    "themeParchment": "Parchemin",
+    "themeSage": "Vert sauge",
+    "themeSlate": "Ardoise froide",
+    "themeWalnut": "Noyer foncé",
+    "themeCharcoal": "Charbon nocturne",
+    "evalStrengthLabel": "Force",
+    "reviewBtn": "Trouver 3 erreurs",
+    "reviewTitle": "Analyse des 3 erreurs clés",
+    "reviewScanning": "Analyse {cur}/{total}…",
+    "reviewNoBlunders": "Aucune grosse erreur trouvée !",
+    "reviewSummary": "{n} plus fortes chutes (toucher pour réessayer) :",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "Analyse terminée.",
+    "studyCatMistakes": "Erreurs",
+    "clearMistakes": "Vider",
+    "mistakesEmpty": "Aucune erreur enregistrée.",
+    "mistakeCountLabel": "{n} erreur(s)",
+    "studyHintBtn": "Indice",
+    "studyRevealBtn": "Solution",
+    "studyChallengeShare": "Partager le défi",
+    "studyChallengeDesc": "Cache la solution jusqu’à la réponse",
+    "studyChallengeTitle": "Défi partagé",
+    "studyChallengeLoaded": "Défi chargé ! Trouvez le meilleur coup.",
+    "studyChallengeSolved": "Réussi ! Solution : {move}",
+    "studyGuessGood": "Bon coup ! ({diff}% vs {move})",
+    "studyGuessStats": "Précision : {ok}/{total}",
+    "studyHintPhasePlace": "Indice : regardez près de {hint}.",
+    "studyHintPhaseMove": "Indice : déplacez le pion en {from}.",
+    "studyHintCapture": "Indice : retirez un pion adverse non protégé.",
+    "confirmAgain": "Appuyez encore pour confirmer",
+    "confirmNewGame": "Appuyez encore pour nouvelle partie",
+    "confirmResign": "Appuyez encore pour abandonner",
+    "confirmClear": "Appuyez encore pour effacer",
+    "confirmRuleReset": "Appuyez encore pour redémarrer",
+    "challengeCopiedToast": "Lien du défi copié !"
   },
   "de": {
     "name": "Deutsch",
@@ -3576,7 +4325,45 @@ const messages = {
     "captureProtectedToast": "Dieser Stein steht in einer Mühle und ist geschützt – wähle einen anderen.",
     "ioAdvancedTitle": "Erweitert: Notation exportieren & importieren",
     "pvpSpectators": "{n} Zuschauer",
-    "pvpUndoWaiting": "Warte auf Zustimmung zum Rückzug…"
+    "pvpUndoWaiting": "Warte auf Zustimmung zum Rückzug…",
+    "themeLabel": "Hintergrund & UI-Farbe",
+    "themeCustom": "Eigene",
+    "themeWarm": "Warmes Elfenbein",
+    "themeParchment": "Pergament",
+    "themeSage": "Salbeigrün",
+    "themeSlate": "Kühles Schiefergrau",
+    "themeWalnut": "Dunkles Walnussholz",
+    "themeCharcoal": "Anthrazit Nacht",
+    "evalStrengthLabel": "Tiefe",
+    "reviewBtn": "3 Fehler finden",
+    "reviewTitle": "Partieanalyse: 3 Hauptfehler",
+    "reviewScanning": "Prüfe Zug {cur}/{total}…",
+    "reviewNoBlunders": "Keine groben Fehler gefunden!",
+    "reviewSummary": "Top {n} Gewinnverlust-Züge (tippen zum Üben):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "Analyse fertig.",
+    "studyCatMistakes": "Fehler",
+    "clearMistakes": "Löschen",
+    "mistakesEmpty": "Noch keine Fehler gespeichert.",
+    "mistakeCountLabel": "{n} Fehler",
+    "studyHintBtn": "Tipp",
+    "studyRevealBtn": "Lösung",
+    "studyChallengeShare": "Aufgabe teilen",
+    "studyChallengeDesc": "Verbirgt die Lösung bis zur Antwort",
+    "studyChallengeTitle": "Geteilte Aufgabe",
+    "studyChallengeLoaded": "Aufgabe geladen! Finde den besten Zug.",
+    "studyChallengeSolved": "Gelöst! Lösung: {move}",
+    "studyGuessGood": "Starker Zug! ({diff}% gg. {move})",
+    "studyGuessStats": "Treffer: {ok}/{total}",
+    "studyHintPhasePlace": "Tipp: achte auf {hint}.",
+    "studyHintPhaseMove": "Tipp: ziehe den Stein auf {from}.",
+    "studyHintCapture": "Tipp: nimm einen ungeschützten Stein.",
+    "confirmAgain": "Erneut tippen zum Bestätigen",
+    "confirmNewGame": "Erneut tippen für neues Spiel",
+    "confirmResign": "Erneut tippen zum Aufgeben",
+    "confirmClear": "Erneut tippen zum Leeren",
+    "confirmRuleReset": "Erneut tippen für Neustart",
+    "challengeCopiedToast": "Aufgabenlink kopiert!"
   },
   "it": {
     "name": "Italiano",
@@ -3791,7 +4578,45 @@ const messages = {
     "captureProtectedToast": "Questa pedina è protetta in un mulino: scegline un’altra.",
     "ioAdvancedTitle": "Avanzate: esporta e importa notazione",
     "pvpSpectators": "{n} spettatori",
-    "pvpUndoWaiting": "In attesa che l’avversario approvi l’annullamento…"
+    "pvpUndoWaiting": "In attesa che l’avversario approvi l’annullamento…",
+    "themeLabel": "Tema sfondo e interfaccia",
+    "themeCustom": "Personalizzato",
+    "themeWarm": "Avorio caldo",
+    "themeParchment": "Pergamena",
+    "themeSage": "Verde salvia",
+    "themeSlate": "Ardesia fredda",
+    "themeWalnut": "Noce scuro",
+    "themeCharcoal": "Carbone notte",
+    "evalStrengthLabel": "Forza",
+    "reviewBtn": "Trova 3 errori",
+    "reviewTitle": "Analisi dei 3 errori chiave",
+    "reviewScanning": "Scansione {cur}/{total}…",
+    "reviewNoBlunders": "Nessun grave errore trovato!",
+    "reviewSummary": "Prime {n} perdite di probabilità (tocca per riprovare):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "Analisi completata.",
+    "studyCatMistakes": "Errori",
+    "clearMistakes": "Cancella",
+    "mistakesEmpty": "Nessun errore salvato.",
+    "mistakeCountLabel": "{n} errori",
+    "studyHintBtn": "Aiuto",
+    "studyRevealBtn": "Soluzione",
+    "studyChallengeShare": "Condividi sfida",
+    "studyChallengeDesc": "Nasconde la soluzione finché non risolvi",
+    "studyChallengeTitle": "Sfida condivisa",
+    "studyChallengeLoaded": "Sfida caricata! Trova la mossa migliore.",
+    "studyChallengeSolved": "Risolta! Soluzione: {move}",
+    "studyGuessGood": "Ottima mossa! ({diff}% vs {move})",
+    "studyGuessStats": "Precisione: {ok}/{total}",
+    "studyHintPhasePlace": "Aiuto: guarda vicino a {hint}.",
+    "studyHintPhaseMove": "Aiuto: muovi la pedina su {from}.",
+    "studyHintCapture": "Aiuto: rimuovi una pedina non protetta.",
+    "confirmAgain": "Tocca ancora per confermare",
+    "confirmNewGame": "Tocca ancora per nuova partita",
+    "confirmResign": "Tocca ancora per arrenderti",
+    "confirmClear": "Tocca ancora per pulire",
+    "confirmRuleReset": "Tocca ancora per riavviare",
+    "challengeCopiedToast": "Link sfida copiato!"
   },
   "ru": {
     "name": "Русский",
@@ -4006,7 +4831,45 @@ const messages = {
     "captureProtectedToast": "Эта фишка защищена в мельнице — выберите другую.",
     "ioAdvancedTitle": "Дополнительно: экспорт и импорт записи",
     "pvpSpectators": "Зрители: {n}",
-    "pvpUndoWaiting": "Ожидание согласия соперника на отмену хода…"
+    "pvpUndoWaiting": "Ожидание согласия соперника на отмену хода…",
+    "themeLabel": "Тема фона и интерфейса",
+    "themeCustom": "Свой",
+    "themeWarm": "Тёплый беж",
+    "themeParchment": "Пергамент",
+    "themeSage": "Шалфейный",
+    "themeSlate": "Холодный сланец",
+    "themeWalnut": "Тёмный орех",
+    "themeCharcoal": "Угольная ночь",
+    "evalStrengthLabel": "Сила",
+    "reviewBtn": "Найти 3 ошибки",
+    "reviewTitle": "Разбор 3 главных ошибок",
+    "reviewScanning": "Анализ хода {cur}/{total}…",
+    "reviewNoBlunders": "Крупных ошибок не найдено!",
+    "reviewSummary": "Топ-{n} падений шансов (нажмите для повтора):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "Анализ завершён.",
+    "studyCatMistakes": "Ошибки",
+    "clearMistakes": "Очистить",
+    "mistakesEmpty": "Сохранённых ошибок пока нет.",
+    "mistakeCountLabel": "{n} ош.",
+    "studyHintBtn": "Подсказка",
+    "studyRevealBtn": "Ответ",
+    "studyChallengeShare": "Поделиться задачей",
+    "studyChallengeDesc": "Скрывает ответ до решения",
+    "studyChallengeTitle": "Общая задача",
+    "studyChallengeLoaded": "Задача загружена! Найдите лучший ход.",
+    "studyChallengeSolved": "Решено! Ответ: {move}",
+    "studyGuessGood": "Хороший ход! ({diff}% от {move})",
+    "studyGuessStats": "Точность: {ok}/{total}",
+    "studyHintPhasePlace": "Подсказка: обратите внимание на {hint}.",
+    "studyHintPhaseMove": "Подсказка: походите фишкой с {from}.",
+    "studyHintCapture": "Подсказка: снимите незащищённую фишку.",
+    "confirmAgain": "Нажмите ещё раз для подтверждения",
+    "confirmNewGame": "Нажмите ещё раз для новой игры",
+    "confirmResign": "Нажмите ещё раз для сдачи",
+    "confirmClear": "Нажмите ещё раз для очистки",
+    "confirmRuleReset": "Нажмите ещё раз для перезапуска",
+    "challengeCopiedToast": "Ссылка на задачу скопирована!"
   },
   "tr": {
     "name": "Türkçe",
@@ -4221,7 +5084,45 @@ const messages = {
     "captureProtectedToast": "Bu taş üçlüde koruma altında — başka bir rakip taşı seçin.",
     "ioAdvancedTitle": "Gelişmiş: notasyon dışa/içe aktarma",
     "pvpSpectators": "{n} izleyici",
-    "pvpUndoWaiting": "Geri alma onayı bekleniyor…"
+    "pvpUndoWaiting": "Geri alma onayı bekleniyor…",
+    "themeLabel": "Arka plan ve arayüz teması",
+    "themeCustom": "Özel",
+    "themeWarm": "Sıcak fildişi",
+    "themeParchment": "Parşömen",
+    "themeSage": "Adaçayı yeşili",
+    "themeSlate": "Soğuk arduvaz",
+    "themeWalnut": "Koyu ceviz",
+    "themeCharcoal": "Gece kömürü",
+    "evalStrengthLabel": "Güç",
+    "reviewBtn": "3 hatayı bul",
+    "reviewTitle": "3 Kritik Hata İncelemesi",
+    "reviewScanning": "Hamle {cur}/{total} taranıyor…",
+    "reviewNoBlunders": "Büyük hata bulunamadı!",
+    "reviewSummary": "En büyük {n} düşüş (denemek için dokunun):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "İnceleme tamamlandı.",
+    "studyCatMistakes": "Hatalar",
+    "clearMistakes": "Temizle",
+    "mistakesEmpty": "Henüz kayıtlı hata yok.",
+    "mistakeCountLabel": "{n} hata",
+    "studyHintBtn": "İpucu",
+    "studyRevealBtn": "Çözümü gör",
+    "studyChallengeShare": "Soruyu paylaş",
+    "studyChallengeDesc": "Çözülene kadar cevabı gizler",
+    "studyChallengeTitle": "Paylaşılan soru",
+    "studyChallengeLoaded": "Soru yüklendi! En iyi hamleyi bulun.",
+    "studyChallengeSolved": "Çözüldü! Çözüm: {move}",
+    "studyGuessGood": "Harika hamle! ({move} fark {diff}%)",
+    "studyGuessStats": "Doğruluk: {ok}/{total}",
+    "studyHintPhasePlace": "İpucu: {hint} çevresine bakın.",
+    "studyHintPhaseMove": "İpucu: {from} taşını oynayın.",
+    "studyHintCapture": "İpucu: korumasız rakip taşını alın.",
+    "confirmAgain": "Onaylamak için tekrar dokun",
+    "confirmNewGame": "Yeni oyun için tekrar dokun",
+    "confirmResign": "Teslim için tekrar dokun",
+    "confirmClear": "Temizlemek için tekrar dokun",
+    "confirmRuleReset": "Yeni kuralla başlatmak için tekrar dokun",
+    "challengeCopiedToast": "Soru bağlantısı kopyalandı!"
   },
   "ar": {
     "name": "العربية",
@@ -4436,7 +5337,45 @@ const messages = {
     "captureProtectedToast": "هذا الحجر محمي داخل طاحونة — اختر حجرًا آخر.",
     "ioAdvancedTitle": "متقدم: تصدير واستيراد التدوين",
     "pvpSpectators": "{n} مشاهد",
-    "pvpUndoWaiting": "بانتظار موافقة الخصم على التراجع…"
+    "pvpUndoWaiting": "بانتظار موافقة الخصم على التراجع…",
+    "themeLabel": "لون الخلفية والواجهة",
+    "themeCustom": "مخصص",
+    "themeWarm": "عاجي دافئ",
+    "themeParchment": "رق قديم",
+    "themeSage": "أخضر هادئ",
+    "themeSlate": "رمادي بارد",
+    "themeWalnut": "جوز داكن",
+    "themeCharcoal": "فحمي ليلي",
+    "evalStrengthLabel": "العمق",
+    "reviewBtn": "اكتشف 3 أخطاء",
+    "reviewTitle": "مراجعة أهم 3 أخطاء",
+    "reviewScanning": "جاري فحص النقلة {cur}/{total}…",
+    "reviewNoBlunders": "لا توجد أخطاء كبيرة!",
+    "reviewSummary": "أكبر {n} تراجع في الفوز (انقر للتدريب):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "اكتملت المراجعة.",
+    "studyCatMistakes": "الأخطاء",
+    "clearMistakes": "مسح",
+    "mistakesEmpty": "لا توجد أخطاء محفوظة بعد.",
+    "mistakeCountLabel": "{n} خطأ",
+    "studyHintBtn": "تلميح",
+    "studyRevealBtn": "إظهار الحل",
+    "studyChallengeShare": "مشاركة التحدي",
+    "studyChallengeDesc": "يخفي الحل حتى تجيب أو تكشفه",
+    "studyChallengeTitle": "تحدٍ مشترك",
+    "studyChallengeLoaded": "تم تحميل التحدي! اعثر على أفضل نقلة.",
+    "studyChallengeSolved": "تم الحل! الإجابة: {move}",
+    "studyGuessGood": "نقلة جيدة! (فرق {diff}% عن {move})",
+    "studyGuessStats": "الدقة: {ok}/{total}",
+    "studyHintPhasePlace": "تلميح: راقب النقطة {hint}.",
+    "studyHintPhaseMove": "تلميح: حرّك الحجر من {from}.",
+    "studyHintCapture": "تلميح: أزل حجراً غير محمي.",
+    "confirmAgain": "اضغط مجدداً للتأكيد",
+    "confirmNewGame": "اضغط مجدداً لبدء لعبة جديدة",
+    "confirmResign": "اضغط مجدداً للاستسلام",
+    "confirmClear": "اضغط مجدداً للمسح",
+    "confirmRuleReset": "اضغط مجدداً لإعادة البدء بالقاعدة الجديدة",
+    "challengeCopiedToast": "تم نسخ رابط التحدي!"
   },
   "hi": {
     "name": "हिन्दी",
@@ -4651,7 +5590,45 @@ const messages = {
     "captureProtectedToast": "यह मोहरा मिल में सुरक्षित है — कोई दूसरा मोहरा चुनें।",
     "ioAdvancedTitle": "उन्नत: नोटेशन निर्यात और आयात",
     "pvpSpectators": "{n} दर्शक",
-    "pvpUndoWaiting": "प्रतिद्वंद्वी की पूर्ववत स्वीकृति की प्रतीक्षा…"
+    "pvpUndoWaiting": "प्रतिद्वंद्वी की पूर्ववत स्वीकृति की प्रतीक्षा…",
+    "themeLabel": "पृष्ठभूमि और UI थीम",
+    "themeCustom": "कस्टम",
+    "themeWarm": "गर्म हाथीदांत",
+    "themeParchment": "चर्मपत्र",
+    "themeSage": "सेज ग्रीन",
+    "themeSlate": "कूल स्लेट",
+    "themeWalnut": "डार्क अखरोट",
+    "themeCharcoal": "चारकोल नाइट",
+    "evalStrengthLabel": "गहराई",
+    "reviewBtn": "3 बड़ी गलतियाँ खोजें",
+    "reviewTitle": "मुख्य 3 गलतियों की समीक्षा",
+    "reviewScanning": "चाल {cur}/{total} जाँची जा रही है…",
+    "reviewNoBlunders": "कोई बड़ी गलती नहीं मिली!",
+    "reviewSummary": "शीर्ष {n} गिरावटें (अभ्यास हेतु टैप करें):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "समीक्षा पूर्ण।",
+    "studyCatMistakes": "गलतियाँ",
+    "clearMistakes": "साफ़ करें",
+    "mistakesEmpty": "अभी कोई गलती सहेजी नहीं गई।",
+    "mistakeCountLabel": "{n} गलतियाँ",
+    "studyHintBtn": "संकेत",
+    "studyRevealBtn": "हल देखें",
+    "studyChallengeShare": "चुनौती साझा करें",
+    "studyChallengeDesc": "हल करने तक उत्तर छुपा रहता है",
+    "studyChallengeTitle": "साझा चुनौती",
+    "studyChallengeLoaded": "चुनौती लोड हुई! सर्वोत्तम चाल खोजें।",
+    "studyChallengeSolved": "सही! हल: {move}",
+    "studyGuessGood": "अच्छी चाल! ({move} से {diff}% अंतर)",
+    "studyGuessStats": "सटीकता: {ok}/{total}",
+    "studyHintPhasePlace": "संकेत: {hint} के पास ध्यान दें।",
+    "studyHintPhaseMove": "संकेत: {from} से मोहरा चलें।",
+    "studyHintCapture": "संकेत: असुरक्षित विपक्षी मोहरा हटाएँ।",
+    "confirmAgain": "पुष्टि के लिए फिर टैप करें",
+    "confirmNewGame": "नए खेल के लिए फिर टैप करें",
+    "confirmResign": "हार मानने के लिए फिर टैप करें",
+    "confirmClear": "साफ़ करने के लिए फिर टैप करें",
+    "confirmRuleReset": "नए नियम से शुरू करने के लिए फिर टैप करें",
+    "challengeCopiedToast": "चुनौती लिंक कॉपी हो गया!"
   },
   "bn": {
     "name": "বাংলা",
@@ -4866,7 +5843,45 @@ const messages = {
     "captureProtectedToast": "এই গুটিটি মিলে সুরক্ষিত — অন্য একটি গুটি বেছে নিন।",
     "ioAdvancedTitle": "উন্নত: নোটেশন এক্সপোর্ট ও ইমপোর্ট",
     "pvpSpectators": "{n} দর্শক",
-    "pvpUndoWaiting": "প্রতিপক্ষের পূর্বাবস্থার অনুমতির অপেক্ষায়…"
+    "pvpUndoWaiting": "প্রতিপক্ষের পূর্বাবস্থার অনুমতির অপেক্ষায়…",
+    "themeLabel": "পটভূমি ও UI থিম",
+    "themeCustom": "কাস্টম",
+    "themeWarm": "উষ্ণ আইভরি",
+    "themeParchment": "পার্চমেন্ট",
+    "themeSage": "সেজ সবুজ",
+    "themeSlate": "স্লেট ধূসর",
+    "themeWalnut": "গাঢ় আখরোট",
+    "themeCharcoal": "চারকোল রাত",
+    "evalStrengthLabel": "গভীরতা",
+    "reviewBtn": "৩টি ভুল খুঁজুন",
+    "reviewTitle": "প্রধান ৩টি ভুলের পর্যালোচনা",
+    "reviewScanning": "চাল {cur}/{total} বিশ্লেষণ হচ্ছে…",
+    "reviewNoBlunders": "কোনো বড় ভুল পাওয়া যায়নি!",
+    "reviewSummary": "শীর্ষ {n}টি পতন (অনুশীলনে ট্যাপ করুন):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "পর্যালোচনা শেষ।",
+    "studyCatMistakes": "ভুলসমূহ",
+    "clearMistakes": "মুছুন",
+    "mistakesEmpty": "এখনো কোনো ভুল সংরক্ষিত নেই।",
+    "mistakeCountLabel": "{n}টি ভুল",
+    "studyHintBtn": "ইঙ্গিত",
+    "studyRevealBtn": "সমাধান",
+    "studyChallengeShare": "চ্যালেঞ্জ শেয়ার করুন",
+    "studyChallengeDesc": "সমাধান না করা পর্যন্ত উত্তর লুকায়",
+    "studyChallengeTitle": "শেয়ার করা চ্যালেঞ্জ",
+    "studyChallengeLoaded": "চ্যালেঞ্জ লোড হয়েছে! সেরা চালটি খুঁজুন।",
+    "studyChallengeSolved": "সমাধান! উত্তর: {move}",
+    "studyGuessGood": "ভালো চাল! ({move} থেকে {diff}% তফাত)",
+    "studyGuessStats": "সঠিকতা: {ok}/{total}",
+    "studyHintPhasePlace": "ইঙ্গিত: {hint}-এর আশেপাশে দেখুন।",
+    "studyHintPhaseMove": "ইঙ্গিত: {from} থেকে ঘুঁটি সরান।",
+    "studyHintCapture": "ইঙ্গিত: অরক্ষিত বিপক্ষ ঘুঁটি সরান।",
+    "confirmAgain": "নিশ্চিত করতে আবার ট্যাপ করুন",
+    "confirmNewGame": "নতুন খেলার জন্য আবার ট্যাপ করুন",
+    "confirmResign": "ছেড়ে দিতে আবার ট্যাপ করুন",
+    "confirmClear": "মুছতে আবার ট্যাপ করুন",
+    "confirmRuleReset": "নতুন নিয়মে শুরু করতে আবার ট্যাপ করুন",
+    "challengeCopiedToast": "চ্যালেঞ্জ লিংক কপি হয়েছে!"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5081,7 +6096,45 @@ const messages = {
     "captureProtectedToast": "Batu itu terlindungi dalam mill — pilih batu lawan lainnya.",
     "ioAdvancedTitle": "Lanjutan: ekspor & impor notasi",
     "pvpSpectators": "{n} penonton",
-    "pvpUndoWaiting": "Menunggu persetujuan lawan untuk urungkan…"
+    "pvpUndoWaiting": "Menunggu persetujuan lawan untuk urungkan…",
+    "themeLabel": "Tema latar & antarmuka",
+    "themeCustom": "Kustom",
+    "themeWarm": "Gading hangat",
+    "themeParchment": "Perkamen",
+    "themeSage": "Hijau sage",
+    "themeSlate": "Batu tulis",
+    "themeWalnut": "Kenari gelap",
+    "themeCharcoal": "Arang malam",
+    "evalStrengthLabel": "Kekuatan",
+    "reviewBtn": "Cari 3 kesalahan",
+    "reviewTitle": "Tinjauan 3 kesalahan utama",
+    "reviewScanning": "Memindai langkah {cur}/{total}…",
+    "reviewNoBlunders": "Tidak ada kesalahan besar!",
+    "reviewSummary": "Penurunan terbesar ({n}): ketuk untuk berlatih:",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "Tinjauan selesai.",
+    "studyCatMistakes": "Kesalahan",
+    "clearMistakes": "Hapus",
+    "mistakesEmpty": "Belum ada kesalahan tersimpan.",
+    "mistakeCountLabel": "{n} kesalahan",
+    "studyHintBtn": "Petunjuk",
+    "studyRevealBtn": "Lihat jawaban",
+    "studyChallengeShare": "Bagikan tantangan",
+    "studyChallengeDesc": "Sembunyikan jawaban sampai terjawab",
+    "studyChallengeTitle": "Tantangan bersama",
+    "studyChallengeLoaded": "Tantangan dimuat! Temukan langkah terbaik.",
+    "studyChallengeSolved": "Berhasil! Jawaban: {move}",
+    "studyGuessGood": "Langkah bagus! ({diff}% dari {move})",
+    "studyGuessStats": "Akurasi: {ok}/{total}",
+    "studyHintPhasePlace": "Petunjuk: perhatikan sekitar {hint}.",
+    "studyHintPhaseMove": "Petunjuk: gerakkan bidak di {from}.",
+    "studyHintCapture": "Petunjuk: ambil bidak lawan yang tidak terlindungi.",
+    "confirmAgain": "Ketuk lagi untuk konfirmasi",
+    "confirmNewGame": "Ketuk lagi untuk main baru",
+    "confirmResign": "Ketuk lagi untuk menyerah",
+    "confirmClear": "Ketuk lagi untuk bersihkan",
+    "confirmRuleReset": "Ketuk lagi untuk mulai ulang",
+    "challengeCopiedToast": "Tautan tantangan disalin!"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5296,7 +6349,45 @@ const messages = {
     "captureProtectedToast": "Quân này đang trong cối xay nên được bảo vệ — hãy chọn quân khác.",
     "ioAdvancedTitle": "Nâng cao: xuất & nhập biên bản",
     "pvpSpectators": "{n} đang xem",
-    "pvpUndoWaiting": "Đang chờ đối thủ đồng ý đi lại…"
+    "pvpUndoWaiting": "Đang chờ đối thủ đồng ý đi lại…",
+    "themeLabel": "Màu nền & giao diện",
+    "themeCustom": "Tùy chỉnh",
+    "themeWarm": "Ngà ấm",
+    "themeParchment": "Giấy da",
+    "themeSage": "Xanh xô thơm",
+    "themeSlate": "Xám xanh",
+    "themeWalnut": "Gỗ óc chó",
+    "themeCharcoal": "Than đêm",
+    "evalStrengthLabel": "Độ sâu",
+    "reviewBtn": "Tìm 3 sai lầm",
+    "reviewTitle": "Xem lại 3 sai lầm chính",
+    "reviewScanning": "Đang quét nước {cur}/{total}…",
+    "reviewNoBlunders": "Không có sai lầm lớn nào!",
+    "reviewSummary": "Top {n} nước tụt điểm (chạm để luyện lại):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "Hoàn tất phân tích.",
+    "studyCatMistakes": "Lỗi sai",
+    "clearMistakes": "Xóa",
+    "mistakesEmpty": "Chưa có lỗi sai nào được lưu.",
+    "mistakeCountLabel": "{n} lỗi",
+    "studyHintBtn": "Gợi ý",
+    "studyRevealBtn": "Xem đáp án",
+    "studyChallengeShare": "Chia sẻ thử thách",
+    "studyChallengeDesc": "Ẩn đáp án cho đến khi giải xong",
+    "studyChallengeTitle": "Thử thách được chia sẻ",
+    "studyChallengeLoaded": "Đã tải thử thách! Tìm nước đi tốt nhất.",
+    "studyChallengeSolved": "Chính xác! Đáp án: {move}",
+    "studyGuessGood": "Nước hay! (chênh {diff}% so với {move})",
+    "studyGuessStats": "Chính xác: {ok}/{total}",
+    "studyHintPhasePlace": "Gợi ý: chú ý quanh điểm {hint}.",
+    "studyHintPhaseMove": "Gợi ý: đi quân tại {from}.",
+    "studyHintCapture": "Gợi ý: bắt quân đối thủ không được bảo vệ.",
+    "confirmAgain": "Chạm lần nữa để xác nhận",
+    "confirmNewGame": "Chạm lần nữa để ván mới",
+    "confirmResign": "Chạm lần nữa để chịu thua",
+    "confirmClear": "Chạm lần nữa để xóa bàn",
+    "confirmRuleReset": "Chạm lần nữa để chơi lại",
+    "challengeCopiedToast": "Đã sao chép liên kết thử thách!"
   },
   "th": {
     "name": "ไทย",
@@ -5511,7 +6602,45 @@ const messages = {
     "captureProtectedToast": "หมากนี้อยู่ในแถวสามและได้รับการคุ้มครอง — เลือกหมากอื่น",
     "ioAdvancedTitle": "ขั้นสูง: ส่งออกและนำเข้าบันทึกเกม",
     "pvpSpectators": "ผู้ชม {n}",
-    "pvpUndoWaiting": "กำลังรอคู่แข่งอนุมัติการย้อนกลับ…"
+    "pvpUndoWaiting": "กำลังรอคู่แข่งอนุมัติการย้อนกลับ…",
+    "themeLabel": "สีพื้นหลังและอินเทอร์เฟซ",
+    "themeCustom": "กำหนดเอง",
+    "themeWarm": "งาช้างอุ่น",
+    "themeParchment": "กระดาษหนัง",
+    "themeSage": "เขียวเซจ",
+    "themeSlate": "เทาอมฟ้า",
+    "themeWalnut": "วอลนัทเข้ม",
+    "themeCharcoal": "ถ่านกลางคืน",
+    "evalStrengthLabel": "ความลึก",
+    "reviewBtn": "หา 3 ข้อผิดพลาด",
+    "reviewTitle": "ทบทวน 3 ข้อผิดพลาดสำคัญ",
+    "reviewScanning": "กำลังวิเคราะห์ตาที่ {cur}/{total}…",
+    "reviewNoBlunders": "ไม่พบข้อผิดพลาดใหญ่!",
+    "reviewSummary": "ลดลงมากสุด {n} อันดับ (แตะเพื่อฝึกซ้ำ):",
+    "reviewMoveDrop": "#{ply} {move} ({from}% → {to}%)",
+    "reviewDone": "ทบทวนเสร็จสิ้น",
+    "studyCatMistakes": "ข้อผิดพลาด",
+    "clearMistakes": "ล้าง",
+    "mistakesEmpty": "ยังไม่มีข้อผิดพลาดที่บันทึกไว้",
+    "mistakeCountLabel": "{n} ข้อ",
+    "studyHintBtn": "คำใบ้",
+    "studyRevealBtn": "ดูเฉลย",
+    "studyChallengeShare": "แชร์โจทย์",
+    "studyChallengeDesc": "ซ่อนเฉลยจนกว่าจะตอบถูกหรือกดดู",
+    "studyChallengeTitle": "โจทย์ท้าทาย",
+    "studyChallengeLoaded": "โหลดโจทย์แล้ว! หาตาเดินที่ดีที่สุด",
+    "studyChallengeSolved": "สำเร็จ! เฉลย: {move}",
+    "studyGuessGood": "ตาเดินดี! (ต่างจาก {move} แค่ {diff}%)",
+    "studyGuessStats": "ความแม่นยำ: {ok}/{total}",
+    "studyHintPhasePlace": "คำใบ้: ดูบริเวณจุด {hint}",
+    "studyHintPhaseMove": "คำใบ้: ลองขยับหมากจาก {from}",
+    "studyHintCapture": "คำใบ้: เลือกกินหมากฝ่ายตรงข้ามที่ไม่ได้อยู่ในแนวสาม",
+    "confirmAgain": "แตะอีกครั้งเพื่อยืนยัน",
+    "confirmNewGame": "แตะอีกครั้งเพื่อเริ่มเกมใหม่",
+    "confirmResign": "แตะอีกครั้งเพื่อยอมแพ้",
+    "confirmClear": "แตะอีกครั้งเพื่อล้างกระดาน",
+    "confirmRuleReset": "แตะอีกครั้งเพื่อเริ่มด้วยกติกาใหม่",
+    "challengeCopiedToast": "คัดลอกลิงก์โจทย์แล้ว!"
   }
 };
 
@@ -5543,7 +6672,7 @@ const NmmConfig = {
   shortUrlLabel: 'peterkuo.github.io/nine-mens-morris',
   downloadPrefix: 'nine-mens-morris',
   levels: [1, 2, 3, 4, 5, 6],
-  defaultLevel: 3
+  defaultLevel: 2
 };
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -8858,7 +9987,55 @@ if (typeof module !== 'undefined' && module.exports) {
   const STORAGE_KEY = 'nmm:state:v1';
   const LANG_KEY = 'nmm:lang';
   const SOUND_KEY = 'nmm:sound';
+  const THEME_KEY = 'nmm:theme';
+  const MISTAKES_KEY = 'nmm:mistakes:v1';
   const SCHEMA_VERSION = 1;
+
+  // R163 Calibrated eye-care presets
+  const THEME_PRESETS = {
+    warm: {
+      bg: '#f4f1e8', surface: '#fbf9f3', surfaceAlt: '#ece6d8', btn: '#fbf9f3', btnHover: '#ece6d8',
+      ink: '#2c2a26', muted: '#59544b', accent: '#38574a', accentSoft: '#e3ece7', accentInk: '#1f392e',
+      accentBorder: '#9cb9ab', accentOn: '#ffffff', danger: '#b52b27', dangerSoft: '#fae8e7', dangerBorder: '#e4b5b3',
+      line: '#d8d0be', inputBg: '#ffffff', boardBg: '#e7d9bc', boardBorder: '#c3ad85', boardFilter: 'none',
+      bannerBg: '#fff5e5', bannerBorder: '#e4c48a', bannerInk: '#3a2b12', labelKey: 'themeWarm'
+    },
+    parchment: {
+      bg: '#dfd9cb', surface: '#e8e2d5', surfaceAlt: '#d6cebd', btn: '#ede7da', btnHover: '#dad2c2',
+      ink: '#26221c', muted: '#524b40', accent: '#315243', accentSoft: '#d5e2d8', accentInk: '#1a3327',
+      accentBorder: '#8da997', accentOn: '#ffffff', danger: '#a62622', dangerSoft: '#f2dedd', dangerBorder: '#d6a4a2',
+      line: '#c2b9a5', inputBg: '#f3efe6', boardBg: '#e1d3b5', boardBorder: '#b7a178', boardFilter: 'brightness(0.97)',
+      bannerBg: '#efe4cf', bannerBorder: '#c9ad76', bannerInk: '#36270e', labelKey: 'themeParchment'
+    },
+    sage: {
+      bg: '#d3dfd4', surface: '#dfe9e0', surfaceAlt: '#c5d5c7', btn: '#e4eee5', btnHover: '#ccdbce',
+      ink: '#1c261f', muted: '#435247', accent: '#25523d', accentSoft: '#c6dac9', accentInk: '#143324',
+      accentBorder: '#7fa48a', accentOn: '#ffffff', danger: '#9e2623', dangerSoft: '#eddcd9', dangerBorder: '#cfa09c',
+      line: '#b0c4b3', inputBg: '#edf4ee', boardBg: '#e3d6ba', boardBorder: '#b8a57e', boardFilter: 'brightness(0.96)',
+      bannerBg: '#e7e2cd', bannerBorder: '#bca971', bannerInk: '#33290e', labelKey: 'themeSage'
+    },
+    slate: {
+      bg: '#d4dce3', surface: '#e0e7ed', surfaceAlt: '#c6d1db', btn: '#e6ecf1', btnHover: '#ccd6e0',
+      ink: '#1b232a', muted: '#45515c', accent: '#284c66', accentSoft: '#c8d9e6', accentInk: '#152e40',
+      accentBorder: '#83a2b8', accentOn: '#ffffff', danger: '#9e2727', dangerSoft: '#eedddd', dangerBorder: '#cfa0a0',
+      line: '#b2bfcc', inputBg: '#eff3f7', boardBg: '#e4d7bc', boardBorder: '#b7a582', boardFilter: 'brightness(0.96)',
+      bannerBg: '#eae4d4', bannerBorder: '#bfa977', bannerInk: '#342912', labelKey: 'themeSlate'
+    },
+    walnut: {
+      bg: '#231f1b', surface: '#2e2923', surfaceAlt: '#3b342c', btn: '#38312a', btnHover: '#473e35',
+      ink: '#f3ece0', muted: '#c7bba8', accent: '#7fb399', accentSoft: '#293e34', accentInk: '#d8f0e3',
+      accentBorder: '#4e7562', accentOn: '#102018', danger: '#ff9b95', dangerSoft: '#4a2625', dangerBorder: '#8f4c49',
+      line: '#4f463b', inputBg: '#1e1a16', boardBg: '#dfcfa9', boardBorder: '#8d754e', boardFilter: 'brightness(0.93)',
+      bannerBg: '#41341f', bannerBorder: '#8b6d39', bannerInk: '#f7e5c2', labelKey: 'themeWalnut'
+    },
+    charcoal: {
+      bg: '#161918', surface: '#202523', surfaceAlt: '#2c3330', btn: '#29302d', btnHover: '#37403c',
+      ink: '#eef1ed', muted: '#b6bfb9', accent: '#80baa0', accentSoft: '#1f362d', accentInk: '#daf2e6',
+      accentBorder: '#4a7562', accentOn: '#0f1f18', danger: '#ff9c97', dangerSoft: '#452424', dangerBorder: '#8a4a49',
+      line: '#3d4642', inputBg: '#141716', boardBg: '#ded0ad', boardBorder: '#7c6b4d', boardFilter: 'brightness(0.92)',
+      bannerBg: '#3a301d', bannerBorder: '#826939', bannerInk: '#f6e4c1', labelKey: 'themeCharcoal'
+    }
+  };
 
   const $ = id => document.getElementById(id);
 
@@ -8896,20 +10073,42 @@ if (typeof module !== 'undefined' && module.exports) {
   let evalOn = false;
   let evalProfile = 'fast';
   let lastEval = null;
+  let evalWorking = false;
+  let evalTimer = null;
+
+  // Theme state (R163)
+  let themePref = 'warm';
+
+  // Review & Mistakes state
+  let reviewRunning = false;
+  let reviewToken = 0;
 
   // Setup mode state
   let setupState = null;
   let setupTool = 'w'; // 'w' | 'b' | 'erase'
 
-  // Study mode state
+  // Study / Guess / Challenge state
   let studyItem = null;
   let studyStates = [];
   let studyMoves = [];
   let studyPly = 0;
   let studyPlayTimer = null;
   let studyGuessOn = false;
+  let evalBeforeGuess = false;
   let studyCat = 'all';
   let returnToStudyBackup = null;
+  let challengeHidden = false;
+  let guessHintLevel = 0;
+  let guessAttempted = new Set();
+  let guessCorrectCount = 0;
+  let guessTotalCount = 0;
+
+  // Pointer drag state (touch offset -30px)
+  let dragState = null; // { pointerId, fromSq, x, y, moved }
+  let suppressClickUntil = 0;
+
+  // Two-step 3s confirm state (R099)
+  const confirmMap = new WeakMap();
 
   // 2P / P2P state
   let pvpSession = null;
@@ -8934,13 +10133,199 @@ if (typeof module !== 'undefined' && module.exports) {
   // Helpers
   function t(key, vars) {
     const pack = messages[lang] || messages.en;
-    let s = pack[key] || messages.en[key] || key;
+    let s = pack[key] ?? messages.en[key] ?? '';
     if (vars) {
       for (const [k, v] of Object.entries(vars)) {
         s = s.replaceAll('{' + k + '}', String(v));
       }
     }
     return s;
+  }
+
+  // Color helpers for R163 custom theme luminance derivation
+  function parseHex(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function mixHex(a, b, ratio) {
+    const ra = parseHex(a), rb = parseHex(b);
+    if (!ra || !rb) return a;
+    return rgbToHex(
+      ra[0] + (rb[0] - ra[0]) * ratio,
+      ra[1] + (rb[1] - ra[1]) * ratio,
+      ra[2] + (rb[2] - ra[2]) * ratio
+    );
+  }
+  function relLum(hex) {
+    const rgb = parseHex(hex) || [244, 241, 232];
+    const lin = rgb.map(v => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  }
+  function contrastRatio(hexA, hexB) {
+    const l1 = relLum(hexA), l2 = relLum(hexB);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function deriveCustomTheme(hex) {
+    const clean = parseHex(hex) ? ('#' + hex.replace('#', '').toLowerCase()) : '#f4f1e8';
+    const isDark = relLum(clean) < 0.36;
+    const ink = isDark
+      ? (contrastRatio('#f2f0ea', clean) >= 7 ? '#f2f0ea' : '#ffffff')
+      : (contrastRatio('#1e1d1a', clean) >= 7 ? '#1e1d1a' : '#000000');
+    return {
+      bg: clean,
+      surface: isDark ? mixHex(clean, '#ffffff', 0.07) : mixHex(clean, '#ffffff', 0.42),
+      surfaceAlt: isDark ? mixHex(clean, '#ffffff', 0.14) : mixHex(clean, '#000000', 0.07),
+      btn: isDark ? mixHex(clean, '#ffffff', 0.11) : mixHex(clean, '#ffffff', 0.56),
+      btnHover: isDark ? mixHex(clean, '#ffffff', 0.18) : mixHex(clean, '#000000', 0.09),
+      ink,
+      muted: isDark ? mixHex(ink, clean, 0.28) : mixHex(ink, clean, 0.26),
+      accent: isDark ? '#80baa0' : '#2f5242',
+      accentSoft: isDark ? mixHex(clean, '#80baa0', 0.22) : mixHex(clean, '#2f5242', 0.14),
+      accentInk: isDark ? '#dff3e9' : '#183025',
+      accentBorder: isDark ? '#54826d' : '#7b9f8d',
+      accentOn: isDark ? '#0e1d16' : '#ffffff',
+      danger: isDark ? '#ff9c97' : '#a62622',
+      dangerSoft: isDark ? mixHex(clean, '#b52b27', 0.3) : mixHex('#ffffff', '#b52b27', 0.12),
+      dangerBorder: isDark ? '#8f4c49' : '#d6a4a2',
+      line: isDark ? mixHex(clean, '#ffffff', 0.22) : mixHex(clean, '#000000', 0.16),
+      inputBg: isDark ? mixHex(clean, '#000000', 0.22) : mixHex(clean, '#ffffff', 0.78),
+      boardBg: isDark ? '#ded0ad' : '#e7d9bc',
+      boardBorder: isDark ? '#7c6b4d' : '#c3ad85',
+      boardFilter: isDark ? 'brightness(0.93)' : 'none',
+      bannerBg: isDark ? mixHex(clean, '#a97b2f', 0.28) : '#f6ebd4',
+      bannerBorder: isDark ? '#8b6d39' : '#d4b473',
+      bannerInk: isDark ? '#f7e6c4' : '#35260d'
+    };
+  }
+  function applyTheme(pref) {
+    const p = pref || 'warm';
+    themePref = (THEME_PRESETS[p] || p.startsWith('custom:')) ? p : 'warm';
+    const isCustom = themePref.startsWith('custom:');
+    const tokens = isCustom ? deriveCustomTheme(themePref.slice(7)) : THEME_PRESETS[themePref];
+    const root = document.documentElement.style;
+    root.setProperty('--bg', tokens.bg);
+    root.setProperty('--surface', tokens.surface);
+    root.setProperty('--surface-alt', tokens.surfaceAlt);
+    root.setProperty('--btn', tokens.btn);
+    root.setProperty('--btn-hover', tokens.btnHover);
+    root.setProperty('--ink', tokens.ink);
+    root.setProperty('--muted', tokens.muted);
+    root.setProperty('--accent', tokens.accent);
+    root.setProperty('--accent-soft', tokens.accentSoft);
+    root.setProperty('--accent-ink', tokens.accentInk);
+    root.setProperty('--accent-border', tokens.accentBorder);
+    root.setProperty('--accent-on', tokens.accentOn);
+    root.setProperty('--danger', tokens.danger);
+    root.setProperty('--danger-soft', tokens.dangerSoft);
+    root.setProperty('--danger-border', tokens.dangerBorder);
+    root.setProperty('--line', tokens.line);
+    root.setProperty('--border', tokens.line);
+    root.setProperty('--input-bg', tokens.inputBg);
+    root.setProperty('--board-bg', tokens.boardBg);
+    root.setProperty('--board-border', tokens.boardBorder);
+    root.setProperty('--board-filter', tokens.boardFilter);
+    root.setProperty('--banner-bg', tokens.bannerBg);
+    root.setProperty('--banner-border', tokens.bannerBorder);
+    root.setProperty('--banner-ink', tokens.bannerInk);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', tokens.bg);
+
+    const swatches = document.querySelectorAll('.theme-swatch');
+    for (const sw of swatches) {
+      const k = sw.getAttribute('data-theme');
+      sw.setAttribute('aria-checked', (!isCustom && k === themePref) ? 'true' : 'false');
+    }
+    const picker = $('customThemeColor');
+    if (picker) picker.value = isCustom ? themePref.slice(7) : tokens.bg;
+    const lbl = $('themeCurrentLabel');
+    if (lbl) lbl.textContent = isCustom ? themePref.slice(7) : (t(tokens.labelKey) + ' ' + tokens.bg);
+  }
+
+  // R099 Two-step 3-second confirmation guard
+  function resetConfirm(btn) {
+    const rec = confirmMap.get(btn);
+    if (!rec) return;
+    if (rec.timer) clearTimeout(rec.timer);
+    btn.classList.remove('confirm-armed');
+    if (rec.labelEl) rec.labelEl.textContent = rec.origText;
+    else btn.textContent = rec.origText;
+    confirmMap.delete(btn);
+  }
+  function armConfirm(btn, promptKey, action) {
+    if (confirmMap.has(btn)) {
+      resetConfirm(btn);
+      action();
+      return;
+    }
+    const labelEl = btn.querySelector('.btn-label');
+    const origText = labelEl ? labelEl.textContent : btn.textContent;
+    const prompt = t(promptKey);
+    if (labelEl) labelEl.textContent = prompt;
+    else btn.textContent = prompt;
+    btn.classList.add('confirm-armed');
+    const timer = setTimeout(() => resetConfirm(btn), 3000);
+    confirmMap.set(btn, { timer, origText, labelEl });
+    showToast(prompt);
+  }
+  function isGameInProgress() {
+    if (mode === 'setup' || mode === 'study' || mode === 'spectate') return false;
+    if (pvpEndedMsg || history.length <= 1) return false;
+    const st = history[viewPly].state;
+    return !E.getResult(st, repetitionCountAt(viewPly)).over;
+  }
+
+  // Mistakes notebook storage
+  function loadMistakes() {
+    try {
+      const raw = storageGet(MISTAKES_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => x && typeof x.fen === 'string' && typeof x.best === 'string') : [];
+    } catch { return []; }
+  }
+  function saveMistake(stateObj, bestMoveStr, source) {
+    const fen = E.toFen(stateObj);
+    const list = loadMistakes().filter(x => x.fen !== fen);
+    list.unshift({ fen, best: bestMoveStr, source: source || 'guess', at: Date.now() });
+    if (list.length > 50) list.length = 50;
+    storageSet(MISTAKES_KEY, JSON.stringify(list));
+  }
+
+  // Challenge link encoder (obfuscates solution move so friends aren't spoiled)
+  function encodeChallenge(stateObj, bestMoveStr) {
+    const payload = { f: E.toFen(stateObj), m: bestMoveStr };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i] ^ 0x5a);
+    return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+  }
+  function decodeChallenge(token) {
+    try {
+      let b64 = String(token).replaceAll('-', '+').replaceAll('_', '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ 0x5a;
+      const obj = JSON.parse(new TextDecoder().decode(bytes));
+      if (!obj || typeof obj.f !== 'string' || typeof obj.m !== 'string') return null;
+      const st = E.fromFen(obj.f);
+      const mv = E.parseMove(obj.m);
+      if (!st || !mv || !E.isLegalMove(st, mv)) return null;
+      return { state: st, move: mv, notation: E.formatMove(mv) };
+    } catch { return null; }
+  }
+  function buildChallengeUrl(stateObj, bestMoveStr) {
+    const base = buildCleanAppUrl();
+    return base + '#challenge=' + encodeURIComponent(encodeChallenge(stateObj, bestMoveStr));
   }
 
   function sideName(s) {
@@ -9124,6 +10509,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function loadLocal() {
     try {
+      const rawTheme = storageGet(THEME_KEY);
+      if (rawTheme && (THEME_PRESETS[rawTheme] || /^custom:#[0-9a-f]{6}$/i.test(rawTheme))) themePref = rawTheme;
       const rawLang = storageGet(LANG_KEY);
       if (rawLang && (rawLang === 'auto' || messages[rawLang])) langPref = rawLang;
       const rawSound = storageGet(SOUND_KEY);
@@ -9229,6 +10616,17 @@ if (typeof module !== 'undefined' && module.exports) {
       if (av) av.textContent = RELEASE;
     }
 
+    for (const sw of document.querySelectorAll('.theme-swatch')) {
+      const k = sw.getAttribute('data-theme');
+      const preset = THEME_PRESETS[k];
+      if (preset) {
+        const name = t(preset.labelKey);
+        sw.setAttribute('aria-label', name);
+        sw.title = name;
+      }
+    }
+    applyTheme(themePref);
+
     renderAll();
   }
 
@@ -9303,8 +10701,8 @@ if (typeof module !== 'undefined' && module.exports) {
       svg.appendChild(ty);
     }
 
-    // Eval overlays (arrows/rings for top moves)
-    if (evalOn && lastEval && lastEval.topMoves && !pendingCapture && !isSetup) {
+    // Eval overlays (arrows/rings for top moves — hidden in Guess Mode to prevent spoilers)
+    if (evalOn && !studyGuessOn && lastEval && lastEval.topMoves && !pendingCapture && !isSetup) {
       const colors = ['#38574a', '#5a8a76', '#a47c36'];
       lastEval.topMoves.slice(0, 3).forEach((entry, idx) => {
         const mv = entry.move;
@@ -9421,7 +10819,10 @@ if (typeof module !== 'undefined' && module.exports) {
         cx: x, cy: y, r: 26, fill: 'transparent', class: 'pt-hit',
         'data-sq': sq, role: 'button', tabindex: '0', 'aria-label': E.COORDS[sq]
       });
-      hit.addEventListener('click', () => handleSquareClick(sq));
+      hit.addEventListener('click', () => {
+        if (Date.now() < suppressClickUntil) return;
+        handleSquareClick(sq);
+      });
       hit.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -9429,6 +10830,17 @@ if (typeof module !== 'undefined' && module.exports) {
         }
       });
       svg.appendChild(hit);
+    }
+
+    // Floating dragged stone ghost offset 30px above finger
+    if (dragState && dragState.moved) {
+      const ghost = svgEl('circle', {
+        cx: dragState.x, cy: dragState.y - 30, r: 21,
+        fill: st.turn === 'w' ? '#fffdf8' : '#2c2a26',
+        stroke: '#38574a', 'stroke-width': 3.5, 'pointer-events': 'none', opacity: 0.92
+      });
+      ghost.setAttribute('id', 'dragGhost');
+      svg.appendChild(ghost);
     }
   }
 
@@ -9516,6 +10928,8 @@ if (typeof module !== 'undefined' && module.exports) {
     // Resume AI button when inspecting past ply or AI's turn in solo
     const res = mode === 'setup' ? { over: false } : E.getResult(st, mode === 'study' ? 1 : repetitionCountAt(viewPly));
     $('resumeAiBtn').hidden = !(mode === 'solo' && !res.over && !aiBusy && (viewPly < history.length - 1 || st.turn !== humanSide));
+    $('reviewBtn').hidden = !(mode !== 'setup' && mode !== 'study' && res.over && history.length >= 4 && !reviewRunning);
+    $('ioChallengeBtn').hidden = !(mode === 'study' && studyPly < studyMoves.length);
 
     if (mode === 'setup') {
       $('statusText').textContent = t('modeSetup');
@@ -9570,31 +10984,57 @@ if (typeof module !== 'undefined' && module.exports) {
       (mode === 'online' && PvP.canUseAssist(pvpRules, pvpMySide));
     $('evalBtn').disabled = !evalAllowed || mode === 'spectate';
     $('evalBtn').setAttribute('aria-pressed', evalOn ? 'true' : 'false');
-    $('studyEvalBtn').setAttribute('aria-pressed', evalOn ? 'true' : 'false');
-    const showEvalProfile = evalOn && evalAllowed && mode !== 'online' && mode !== 'spectate';
+    $('studyEvalBtn').disabled = studyGuessOn;
+    $('studyEvalBtn').setAttribute('aria-pressed', (evalOn && !studyGuessOn) ? 'true' : 'false');
+    const showEvalProfile = evalOn && !studyGuessOn && evalAllowed && mode !== 'online' && mode !== 'spectate';
     $('evalProfileSelect').hidden = !showEvalProfile;
-    $('evalSlot').classList.toggle('eval-collapsed', !showEvalProfile);
+
+    // Evaluation bar (fixed 12px/4px slot, 0px layout shift)
+    const evalBar = $('evalBar');
+    const evalFill = $('evalBarFill');
+    if (evalOn && !studyGuessOn && lastEval) {
+      evalBar.classList.remove('eval-bar-hidden');
+      const whiteWin = st.turn === 'w' ? lastEval.objectiveWinProb : (1 - lastEval.objectiveWinProb);
+      const pctW = Math.max(2, Math.min(98, Math.round(whiteWin * 100)));
+      evalFill.style.setProperty('--eval-pct', pctW + '%');
+      evalBar.title = `${t('sideWhite')} ${pctW}% / ${t('sideBlack')} ${100 - pctW}%`;
+    } else if (evalOn && !studyGuessOn && evalWorking) {
+      evalBar.classList.remove('eval-bar-hidden');
+    } else {
+      evalBar.classList.add('eval-bar-hidden');
+    }
 
     // Eval summary box
     const evBox = $('evalSummary');
-    if (evalOn && lastEval) {
+    const evText = $('evalSummaryText');
+    const evPulse = $('evalPulse');
+    if (evalOn && !studyGuessOn && lastEval && !evalWorking) {
       evBox.hidden = false;
+      evPulse.hidden = true;
       const topStr = lastEval.topMoves.map(m => m.notation).join(', ');
       if (lastEval.mate) {
-        evBox.textContent = lastEval.mate.kind === 'win'
+        evText.textContent = lastEval.mate.kind === 'win'
           ? t('evalMateWin', { n: lastEval.mate.moves, best: topStr })
           : t('evalMateLoss', { n: lastEval.mate.moves, best: topStr });
       } else {
         const pct = Math.round(lastEval.winProb * 100);
         const ctx = (mode === 'solo' && level < 6) ? t('evalVsOpp', { lv: level }) : t('evalObjective');
-        evBox.textContent = t('evalLine', { side: sideName(st.turn), pct, ctx, best: topStr });
+        evText.textContent = t('evalLine', { side: sideName(st.turn), pct, ctx, best: topStr });
       }
-    } else if (evalOn) {
+    } else if (evalOn && !studyGuessOn) {
       evBox.hidden = false;
-      evBox.textContent = t('evalWorking');
+      evPulse.hidden = false;
+      evText.textContent = t('evalWorking');
     } else {
       evBox.hidden = true;
+      evPulse.hidden = true;
     }
+
+    // Study hint / reveal visibility
+    const showGuessTools = mode === 'study' && studyGuessOn && studyPly < studyMoves.length;
+    $('studyHintBtn').hidden = !showGuessTools;
+    $('studyRevealBtn').hidden = !showGuessTools;
+    $('studyMoves').hidden = (mode === 'study' && challengeHidden);
 
     syncRuleButtons();
   }
@@ -9690,15 +11130,127 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function runEvaluation() {
+    if (studyGuessOn && mode === 'study') return;
+    if (evalTimer) { clearTimeout(evalTimer); evalTimer = null; }
     const st = currentState();
     const res = E.getResult(st, mode === 'study' ? 1 : repetitionCountAt(viewPly));
-    if (res.over) { lastEval = null; renderAll(); return; }
-    const oppLv = mode === 'solo' ? level : 6;
-    const evalOpts = mode === 'online'
-      ? { ...PvP.assistCapToEvalOptions(pvpRules.assistCap), opponentLevel: 6 }
-      : { profile: evalProfile, opponentLevel: oppLv };
-    lastEval = AI.evaluate(st, { ...evalOpts, historyKeys: mode === 'study' ? [] : historyHashKeys(viewPly) });
-    renderAll();
+    if (res.over) { lastEval = null; evalWorking = false; renderAll(); return; }
+    evalWorking = true;
+    renderStatus();
+    evalTimer = setTimeout(() => {
+      evalTimer = null;
+      if (!evalOn || (mode === 'study' && studyGuessOn)) { evalWorking = false; renderStatus(); return; }
+      const oppLv = mode === 'solo' ? level : 6;
+      const evalOpts = mode === 'online'
+        ? { ...PvP.assistCapToEvalOptions(pvpRules.assistCap), opponentLevel: 6 }
+        : { profile: evalProfile, opponentLevel: oppLv };
+      lastEval = AI.evaluate(st, { ...evalOpts, historyKeys: mode === 'study' ? [] : historyHashKeys(viewPly) });
+      evalWorking = false;
+      renderAll();
+    }, 20);
+  }
+
+  // Post-game review: scan moves asynchronously for top 3 blunders
+  function startPostGameReview() {
+    if (reviewRunning || history.length < 4) return;
+    reviewRunning = true;
+    const myToken = ++reviewToken;
+    const panel = $('reviewPanel');
+    const progWrap = $('reviewProgressWrap');
+    const progBar = $('reviewProgressBar');
+    const status = $('reviewStatus');
+    const chart = $('reviewChart');
+    const list = $('reviewList');
+    panel.hidden = false;
+    progWrap.hidden = false;
+    progBar.style.width = '0%';
+    chart.hidden = true;
+    list.textContent = '';
+    $('reviewBtn').hidden = true;
+
+    const total = history.length - 1;
+    const whiteProbs = new Array(history.length).fill(0.5);
+    const drops = [];
+    let idx = 0;
+
+    function step() {
+      if (myToken !== reviewToken) return;
+      if (idx < history.length) {
+        status.textContent = t('reviewScanning', { cur: idx + 1, total: history.length });
+        progBar.style.width = Math.round(((idx + 1) / history.length) * 100) + '%';
+        const st = history[idx].state;
+        const r = E.getResult(st, repetitionCountAt(idx));
+        if (r.over) {
+          whiteProbs[idx] = r.winner === 'w' ? 1 : (r.winner === 'b' ? 0 : 0.5);
+        } else {
+          const ev = AI.evaluate(st, { maxDepth: 6, maxNodes: 8500, timeMs: 180, opponentLevel: 6 });
+          whiteProbs[idx] = st.turn === 'w' ? ev.objectiveWinProb : (1 - ev.objectiveWinProb);
+        }
+        if (idx >= 1) {
+          const prevTurn = history[idx - 1].state.turn;
+          const beforeMover = prevTurn === 'w' ? whiteProbs[idx - 1] : (1 - whiteProbs[idx - 1]);
+          const afterMover = prevTurn === 'w' ? whiteProbs[idx] : (1 - whiteProbs[idx]);
+          const drop = beforeMover - afterMover;
+          if (drop >= 0.08 && (mode !== 'solo' || prevTurn === humanSide)) {
+            drops.push({ ply: idx - 1, move: history[idx].notation, from: Math.round(beforeMover * 100), to: Math.round(afterMover * 100), drop });
+            if (drop >= 0.14) {
+              const bestCheck = AI.evaluate(history[idx - 1].state, { maxDepth: 6, maxNodes: 9000, timeMs: 180, opponentLevel: 6 });
+              if (bestCheck.topMoves && bestCheck.topMoves[0]) {
+                saveMistake(history[idx - 1].state, bestCheck.topMoves[0].notation, 'review');
+              }
+            }
+          }
+        }
+        idx++;
+        setTimeout(step, 16);
+        return;
+      }
+
+      reviewRunning = false;
+      progWrap.hidden = true;
+      chart.textContent = '';
+      chart.appendChild(svgEl('line', { x1: 0, y1: 32, x2: 280, y2: 32, stroke: '#888', 'stroke-opacity': 0.35, 'stroke-dasharray': '4 3' }));
+      const pts = whiteProbs.map((p, i) => {
+        const x = total > 0 ? (i / total) * 280 : 140;
+        const y = 58 - p * 52;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      chart.appendChild(svgEl('polyline', {
+        fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.2, points: pts, 'stroke-linejoin': 'round'
+      }));
+      chart.hidden = false;
+
+      drops.sort((a, b) => b.drop - a.drop);
+      const top3 = drops.slice(0, 3);
+      if (!top3.length) {
+        status.textContent = t('reviewNoBlunders');
+      } else {
+        status.textContent = t('reviewSummary', { n: top3.length });
+        for (const d of top3) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'review-item';
+          const lbl = document.createElement('span');
+          lbl.textContent = t('reviewMoveDrop', { ply: d.ply + 1, move: d.move, from: d.from, to: d.to });
+          const badge = document.createElement('span');
+          badge.className = 'review-drop';
+          badge.textContent = `-${Math.round(d.drop * 100)}%`;
+          btn.append(lbl, badge);
+          btn.addEventListener('click', () => {
+            viewPly = d.ply;
+            evalOn = true;
+            selectedSq = -1;
+            pendingCapture = null;
+            lastEval = null;
+            renderAll();
+            runEvaluation();
+          });
+          list.appendChild(btn);
+        }
+      }
+      renderStatus();
+    }
+    setTimeout(step, 16);
   }
 
   function handleSquareClick(sq) {
@@ -9830,8 +11382,8 @@ if (typeof module !== 'undefined' && module.exports) {
   function renderStudyCats() {
     const box = $('studyCats');
     box.textContent = '';
-    const map = { all: 'studyCatAll', openings: 'studyCatOpenings', tactics: 'studyCatTactics', endgames: 'studyCatEndgames' };
-    for (const cat of C.CATEGORIES) {
+    const map = { all: 'studyCatAll', openings: 'studyCatOpenings', tactics: 'studyCatTactics', endgames: 'studyCatEndgames', mistakes: 'studyCatMistakes' };
+    for (const cat of [...C.CATEGORIES, 'mistakes']) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pill-btn';
@@ -9844,7 +11396,53 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function renderStudyList() {
     const list = $('studyList');
+    const mBar = $('studyMistakeBar');
     list.textContent = '';
+    if (studyCat === 'mistakes') {
+      const mistakes = loadMistakes();
+      mBar.hidden = false;
+      $('studyMistakeCount').textContent = t('mistakeCountLabel', { n: mistakes.length });
+      $('clearMistakesBtn').disabled = mistakes.length === 0;
+      if (!mistakes.length) {
+        const emp = document.createElement('p');
+        emp.className = 'muted';
+        emp.textContent = t('mistakesEmpty');
+        list.appendChild(emp);
+        return;
+      }
+      for (const m of mistakes) {
+        const st = E.fromFen(m.fen);
+        if (!st) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'menu-item';
+        const strong = document.createElement('strong');
+        strong.textContent = `${t('studyCatMistakes')} · ${m.source}`;
+        const sp = document.createElement('span');
+        sp.textContent = m.fen;
+        btn.append(strong, sp);
+        btn.addEventListener('click', () => {
+          $('studyDialog').close();
+          startStudyItem({
+            id: 'mistake-' + m.at,
+            cat: 'mistakes',
+            title: { en: t('studyCatMistakes'), 'zh-TW': t('studyCatMistakes'), 'zh-CN': t('studyCatMistakes') },
+            note: { en: '', 'zh-TW': '', 'zh-CN': '' },
+            fen: m.fen,
+            rules: st.rules,
+            moves: [m.best]
+          });
+          studyGuessOn = true;
+          challengeHidden = true;
+          $('studyGuessBtn').setAttribute('aria-pressed', 'true');
+          $('studyStatus').textContent = t('studyChallengeLoaded');
+          renderAll();
+        });
+        list.appendChild(btn);
+      }
+      return;
+    }
+    mBar.hidden = true;
     const q = $('studySearch').value.trim().toLowerCase();
     for (const item of C.ITEMS) {
       if (studyCat !== 'all' && item.cat !== studyCat) continue;
@@ -9886,6 +11484,11 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     studyPly = 0;
     studyGuessOn = false;
+    challengeHidden = false;
+    guessHintLevel = 0;
+    guessAttempted = new Set();
+    guessCorrectCount = 0;
+    guessTotalCount = 0;
     selectedSq = -1;
     pendingCapture = null;
     lastEval = null;
@@ -9924,24 +11527,75 @@ if (typeof module !== 'undefined' && module.exports) {
     selectedSq = -1;
     pendingCapture = null;
     lastEval = null;
+    guessHintLevel = 0;
     renderStudyMoves();
     renderAll();
-    if (evalOn) runEvaluation();
+    if (evalOn && !studyGuessOn) runEvaluation();
+  }
+
+  function formatGuessStatus(baseMsg) {
+    if (guessTotalCount <= 0) return baseMsg;
+    return `${baseMsg} · ${t('studyGuessStats', { ok: guessCorrectCount, total: guessTotalCount })}`;
+  }
+
+  function evaluateGuessMove(st, candidateMove, expectedMove) {
+    if (candidateMove.from === expectedMove.from &&
+        candidateMove.to === expectedMove.to &&
+        candidateMove.capture === expectedMove.capture) {
+      return { ok: true, kind: 'exact', diffPct: 0 };
+    }
+    if (!E.isLegalMove(st, candidateMove)) return { ok: false, kind: 'illegal' };
+    const afterBook = E.applyMove(st, expectedMove);
+    const afterCand = E.applyMove(st, candidateMove);
+    const evBook = AI.evaluate(afterBook, { maxDepth: 6, maxNodes: 8000, timeMs: 160, opponentLevel: 6 });
+    const evCand = AI.evaluate(afterCand, { maxDepth: 6, maxNodes: 8000, timeMs: 160, opponentLevel: 6 });
+    const pBook = 1 - evBook.objectiveWinProb;
+    const pCand = 1 - evCand.objectiveWinProb;
+    const diff = pBook - pCand;
+    if (diff <= 0.03) return { ok: true, kind: 'good', diffPct: Math.max(0, Math.round(diff * 100)) };
+    return { ok: false, kind: 'wrong', diffPct: Math.round(diff * 100) };
+  }
+
+  function submitStudyGuess(candidateMove) {
+    const st = studyStates[studyPly];
+    const expected = studyMoves[studyPly];
+    const isFirst = !guessAttempted.has(studyPly);
+    const res = evaluateGuessMove(st, candidateMove, expected);
+    if (isFirst) {
+      guessAttempted.add(studyPly);
+      guessTotalCount++;
+      if (res.ok) guessCorrectCount++;
+    }
+    if (res.ok) {
+      const wasChallenge = challengeHidden;
+      challengeHidden = false;
+      const msg = res.kind === 'exact'
+        ? t('studyGuessCorrect', { move: E.formatMove(expected) })
+        : t('studyGuessGood', { move: E.formatMove(expected), diff: res.diffPct });
+      $('studyStatus').textContent = formatGuessStatus(msg);
+      goStudyPly(studyPly + 1);
+      if (wasChallenge && studyPly >= studyMoves.length) {
+        showToast(t('studyChallengeSolved', { move: E.formatMove(expected) }));
+      }
+    } else {
+      saveMistake(st, E.formatMove(expected), 'guess');
+      $('studyStatus').textContent = formatGuessStatus(t('studyGuessWrong', { move: guessHintLevel >= 1 ? E.formatMove(expected) : '?' }));
+      renderStatus();
+    }
   }
 
   function handleStudyGuessClick(sq) {
     if (studyPly >= studyMoves.length) return;
     const st = studyStates[studyPly];
-    const expected = studyMoves[studyPly];
 
     if (pendingCapture) {
-      if (sq === expected.capture) {
+      const caps = E.getCapturableSquares(st);
+      if (caps.includes(sq)) {
+        const mv = { from: pendingCapture.from, to: pendingCapture.to, capture: sq };
         pendingCapture = null;
-        $('studyStatus').textContent = t('studyGuessCorrect', { move: E.formatMove(expected) });
-        goStudyPly(studyPly + 1);
+        submitStudyGuess(mv);
       } else {
         pendingCapture = null;
-        $('studyStatus').textContent = t('studyGuessWrong', { move: E.formatMove(expected) });
         renderAll();
       }
       return;
@@ -9949,16 +11603,12 @@ if (typeof module !== 'undefined' && module.exports) {
 
     const phase = E.getPhase(st);
     if (phase === 'place') {
-      if (sq === expected.to) {
-        if (expected.capture >= 0) {
-          pendingCapture = { from: -1, to: sq };
-          renderAll();
-        } else {
-          $('studyStatus').textContent = t('studyGuessCorrect', { move: E.formatMove(expected) });
-          goStudyPly(studyPly + 1);
-        }
+      if ((st.whiteMask | st.blackMask) & (1 << sq)) return;
+      if (E.formsMillAfter(st, -1, sq) && E.getCapturableSquares(st).length > 0) {
+        pendingCapture = { from: -1, to: sq };
+        renderAll();
       } else {
-        $('studyStatus').textContent = t('studyGuessWrong', { move: E.formatMove(expected) });
+        submitStudyGuess({ from: -1, to: sq, capture: -1 });
       }
       return;
     }
@@ -9970,16 +11620,13 @@ if (typeof module !== 'undefined' && module.exports) {
       return;
     }
     if (selectedSq >= 0) {
-      if (selectedSq === expected.from && sq === expected.to) {
-        if (expected.capture >= 0) {
-          pendingCapture = { from: selectedSq, to: sq };
-          renderAll();
-        } else {
-          $('studyStatus').textContent = t('studyGuessCorrect', { move: E.formatMove(expected) });
-          goStudyPly(studyPly + 1);
-        }
+      const legal = E.generateMoves(st).filter(m => m.from === selectedSq && m.to === sq);
+      if (!legal.length) return;
+      if (legal[0].capture >= 0) {
+        pendingCapture = { from: selectedSq, to: sq };
+        renderAll();
       } else {
-        $('studyStatus').textContent = t('studyGuessWrong', { move: E.formatMove(expected) });
+        submitStudyGuess({ from: selectedSq, to: sq, capture: -1 });
       }
     }
   }
@@ -9988,10 +11635,15 @@ if (typeof module !== 'undefined' && module.exports) {
   function startNewGame(customInitial = null, newMode = 'solo') {
     cancelAi();
     stopStudyAuto();
+    reviewToken++;
+    reviewRunning = false;
+    $('reviewPanel').hidden = true;
     closePvpSession();
     mode = newMode;
     pvpEndedMsg = '';
     returnToStudyBackup = null;
+    challengeHidden = false;
+    studyGuessOn = false;
     initialBoard = customInitial ? E.cloneState(customInitial) : E.initialState(rules);
     rules = E.normalizeRules(initialBoard.rules);
     history = [{ state: E.cloneState(initialBoard), move: null, notation: '' }];
@@ -10187,6 +11839,108 @@ if (typeof module !== 'undefined' && module.exports) {
       storageSet(SOUND_KEY, soundOn ? '1' : '0');
     });
 
+    // R163 eye-care theme swatches + custom color picker
+    for (const sw of document.querySelectorAll('.theme-swatch')) {
+      sw.addEventListener('click', () => {
+        const key = sw.getAttribute('data-theme');
+        if (THEME_PRESETS[key]) {
+          storageSet(THEME_KEY, key);
+          applyTheme(key);
+        }
+      });
+    }
+    $('customThemeColor').addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (/^#[0-9a-f]{6}$/i.test(val)) {
+        const pref = 'custom:' + val.toLowerCase();
+        storageSet(THEME_KEY, pref);
+        applyTheme(pref);
+      }
+    });
+
+    // Post-game review buttons
+    $('reviewBtn').addEventListener('click', startPostGameReview);
+    $('reviewCloseBtn').addEventListener('click', () => {
+      reviewToken++;
+      reviewRunning = false;
+      $('reviewPanel').hidden = true;
+      renderStatus();
+    });
+
+    // Pointer drag with -30px vertical thumb offset for movement/flying phases
+    function clientToSvg(clientX, clientY) {
+      const svg = $('boardSvg');
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 460,
+        y: ((clientY - rect.top) / rect.height) * 460
+      };
+    }
+    function nearestSq(x, y, maxDist) {
+      let best = -1, bestD = maxDist;
+      for (let sq = 0; sq < 24; sq++) {
+        const [sx, sy] = sqToXY(sq);
+        const d = Math.hypot(x - sx, y - sy);
+        if (d < bestD) { bestD = d; best = sq; }
+      }
+      return best;
+    }
+    $('boardSvg').addEventListener('pointerdown', (e) => {
+      if (mode === 'setup' || mode === 'spectate' || aiBusy || pvpEndedMsg || pendingCapture) return;
+      const st = currentState();
+      if (E.getPhase(st) === 'place') return;
+      if (mode === 'solo' && st.turn !== humanSide) return;
+      if (mode === 'online' && st.turn !== pvpMySide) return;
+      const pt = clientToSvg(e.clientX, e.clientY);
+      const sq = nearestSq(pt.x, pt.y, 28);
+      if (sq < 0) return;
+      const myMask = st.turn === 'w' ? st.whiteMask : st.blackMask;
+      if (!(myMask & (1 << sq))) return;
+      dragState = { pointerId: e.pointerId, fromSq: sq, startX: pt.x, startY: pt.y, x: pt.x, y: pt.y, moved: false };
+      try { $('boardSvg').setPointerCapture(e.pointerId); } catch { /* optional */ }
+    });
+    $('boardSvg').addEventListener('pointermove', (e) => {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      const pt = clientToSvg(e.clientX, e.clientY);
+      dragState.x = pt.x;
+      dragState.y = pt.y;
+      if (!dragState.moved && Math.hypot(pt.x - dragState.startX, pt.y - dragState.startY) > 6) {
+        dragState.moved = true;
+        selectedSq = dragState.fromSq;
+      }
+      if (dragState.moved) {
+        e.preventDefault();
+        renderBoard();
+      }
+    });
+    function finishDrag(e) {
+      if (!dragState || (e && e.pointerId !== dragState.pointerId)) return;
+      const ds = dragState;
+      dragState = null;
+      if (!ds.moved) return;
+      suppressClickUntil = Date.now() + 250;
+      const dropSq = nearestSq(ds.x, ds.y - 30, 38);
+      const st = currentState();
+      if (dropSq >= 0 && dropSq !== ds.fromSq) {
+        if (mode === 'study' && studyGuessOn) {
+          const legal = E.generateMoves(st).filter(m => m.from === ds.fromSq && m.to === dropSq);
+          if (legal.length) {
+            if (legal[0].capture >= 0) pendingCapture = { from: ds.fromSq, to: dropSq };
+            else submitStudyGuess({ from: ds.fromSq, to: dropSq, capture: -1 });
+          }
+        } else {
+          const legal = E.generateMoves(st).filter(m => m.from === ds.fromSq && m.to === dropSq);
+          if (legal.length) {
+            if (legal[0].capture >= 0) pendingCapture = { from: ds.fromSq, to: dropSq };
+            else commitMove({ from: ds.fromSq, to: dropSq, capture: -1 });
+          }
+        }
+      }
+      renderAll();
+    }
+    $('boardSvg').addEventListener('pointerup', finishDrag);
+    $('boardSvg').addEventListener('pointercancel', finishDrag);
+
     $('copySettingsUrlBtn').addEventListener('click', () => {
       copyText(buildShareUrl(currentState()), t('copySettingsUrl'));
     });
@@ -10288,24 +12042,42 @@ if (typeof module !== 'undefined' && module.exports) {
     $('optDraw100').addEventListener('click', () => { draftRules = E.normalizeRules({ ...draftRules, drawLimit: 100 }); syncNewGameDialogButtons(); });
 
     const setFly = (val) => {
-      rules = E.normalizeRules({ ...rules, flying: val });
-      if (history.length === 1) {
-        initialBoard.rules = { ...rules };
-        history[0].state.rules = { ...rules };
-      }
-      saveLocal();
-      syncRuleButtons();
-      renderStatus();
+      if (val === rules.flying) return;
+      const apply = () => {
+        rules = E.normalizeRules({ ...rules, flying: val });
+        if (history.length > 1 && !pvpEndedMsg) {
+          startNewGame(null, mode === 'local' ? 'local' : 'solo');
+          return;
+        }
+        if (history.length === 1) {
+          initialBoard.rules = { ...rules };
+          history[0].state.rules = { ...rules };
+        }
+        saveLocal();
+        syncRuleButtons();
+        renderStatus();
+      };
+      if (isGameInProgress()) armConfirm(val ? $('modeFlyOn') : $('modeFlyOff'), 'confirmRuleReset', apply);
+      else apply();
     };
     const setDraw = (val) => {
-      rules = E.normalizeRules({ ...rules, drawLimit: val });
-      if (history.length === 1) {
-        initialBoard.rules = { ...rules };
-        history[0].state.rules = { ...rules };
-      }
-      saveLocal();
-      syncRuleButtons();
-      renderStatus();
+      if (val === rules.drawLimit) return;
+      const apply = () => {
+        rules = E.normalizeRules({ ...rules, drawLimit: val });
+        if (history.length > 1 && !pvpEndedMsg) {
+          startNewGame(null, mode === 'local' ? 'local' : 'solo');
+          return;
+        }
+        if (history.length === 1) {
+          initialBoard.rules = { ...rules };
+          history[0].state.rules = { ...rules };
+        }
+        saveLocal();
+        syncRuleButtons();
+        renderStatus();
+      };
+      if (isGameInProgress()) armConfirm(val === 50 ? $('modeDraw50') : $('modeDraw100'), 'confirmRuleReset', apply);
+      else apply();
     };
     $('modeFlyOn').addEventListener('click', () => setFly(true));
     $('modeFlyOff').addEventListener('click', () => setFly(false));
@@ -10313,18 +12085,26 @@ if (typeof module !== 'undefined' && module.exports) {
     $('modeDraw100').addEventListener('click', () => setDraw(100));
 
     $('newGameBtn').addEventListener('click', () => {
-      humanSide = draftSide;
-      rules = E.normalizeRules(draftRules);
-      $('newGameDialog').close();
-      startNewGame(null, mode === 'local' ? 'local' : 'solo');
+      const go = () => {
+        humanSide = draftSide;
+        rules = E.normalizeRules(draftRules);
+        $('newGameDialog').close();
+        startNewGame(null, mode === 'local' ? 'local' : 'solo');
+      };
+      if (isGameInProgress()) armConfirm($('newGameBtn'), 'confirmNewGame', go);
+      else go();
     });
     $('restartEndgameBtn').addEventListener('click', () => {
-      humanSide = draftSide;
-      rules = E.normalizeRules(draftRules);
-      const restarted = E.cloneState(initialBoard);
-      restarted.rules = E.normalizeRules(draftRules);
-      $('newGameDialog').close();
-      startNewGame(restarted, mode === 'local' ? 'local' : 'solo');
+      const go = () => {
+        humanSide = draftSide;
+        rules = E.normalizeRules(draftRules);
+        const restarted = E.cloneState(initialBoard);
+        restarted.rules = E.normalizeRules(draftRules);
+        $('newGameDialog').close();
+        startNewGame(restarted, mode === 'local' ? 'local' : 'solo');
+      };
+      if (isGameInProgress()) armConfirm($('restartEndgameBtn'), 'confirmNewGame', go);
+      else go();
     });
 
     // Modes Dialog
@@ -10392,13 +12172,18 @@ if (typeof module !== 'undefined' && module.exports) {
     $('setupBHand').addEventListener('input', syncSetupBHand);
     $('setupBHand').addEventListener('change', syncSetupBHand);
     $('setupClearBtn').addEventListener('click', () => {
-      setupState.whiteMask = 0;
-      setupState.blackMask = 0;
-      setupState.whiteHand = 0;
-      setupState.blackHand = 0;
-      $('setupWHand').value = '0';
-      $('setupBHand').value = '0';
-      renderAll();
+      const hasAny = setupState.whiteMask !== 0 || setupState.blackMask !== 0 || setupState.whiteHand > 0 || setupState.blackHand > 0;
+      const doClear = () => {
+        setupState.whiteMask = 0;
+        setupState.blackMask = 0;
+        setupState.whiteHand = 0;
+        setupState.blackHand = 0;
+        $('setupWHand').value = '0';
+        $('setupBHand').value = '0';
+        renderAll();
+      };
+      if (hasAny) armConfirm($('setupClearBtn'), 'confirmClear', doClear);
+      else doClear();
     });
     $('setupShareBtn').addEventListener('click', () => {
       const url = buildShareUrl(setupState);
@@ -10435,6 +12220,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }, 950);
     });
     $('studyEvalBtn').addEventListener('click', () => {
+      if (studyGuessOn) return;
       evalOn = !evalOn;
       lastEval = null;
       if (evalOn) runEvaluation();
@@ -10443,14 +12229,67 @@ if (typeof module !== 'undefined' && module.exports) {
     $('studyGuessBtn').addEventListener('click', () => {
       studyGuessOn = !studyGuessOn;
       $('studyGuessBtn').setAttribute('aria-pressed', studyGuessOn ? 'true' : 'false');
-      $('studyStatus').textContent = studyGuessOn ? t('studyGuessPrompt') : '';
+      if (studyGuessOn) {
+        evalBeforeGuess = evalOn;
+        lastEval = null;
+        guessHintLevel = 0;
+        $('studyStatus').textContent = formatGuessStatus(t('studyGuessPrompt'));
+      } else {
+        evalOn = evalBeforeGuess;
+        challengeHidden = false;
+        $('studyStatus').textContent = '';
+        if (evalOn) runEvaluation();
+      }
+      renderAll();
+    });
+    $('studyHintBtn').addEventListener('click', () => {
+      if (studyPly >= studyMoves.length) return;
+      const expected = studyMoves[studyPly];
+      guessHintLevel = Math.min(2, guessHintLevel + 1);
+      if (expected.capture >= 0 && pendingCapture) {
+        $('studyStatus').textContent = t('studyHintCapture');
+      } else if (expected.from >= 0) {
+        $('studyStatus').textContent = t('studyHintPhaseMove', { from: E.COORDS[expected.from] });
+      } else {
+        $('studyStatus').textContent = t('studyHintPhasePlace', { hint: E.COORDS[expected.to][0] });
+      }
+    });
+    $('studyRevealBtn').addEventListener('click', () => {
+      if (studyPly >= studyMoves.length) return;
+      const expected = studyMoves[studyPly];
+      challengeHidden = false;
+      $('studyStatus').textContent = t('studyChallengeSolved', { move: E.formatMove(expected) });
+      goStudyPly(studyPly + 1);
+    });
+    $('studyChallengeBtn').addEventListener('click', () => {
+      if (studyPly >= studyMoves.length) return;
+      const url = buildChallengeUrl(studyStates[studyPly], E.formatMove(studyMoves[studyPly]));
+      renderQrInto($('qrBox'), url);
+      copyText(url, t('studyChallengeShare'));
+      showToast(t('challengeCopiedToast'));
+      $('qrDialog').showModal();
+    });
+    $('ioChallengeBtn').addEventListener('click', () => {
+      if (mode !== 'study' || studyPly >= studyMoves.length) return;
+      const url = buildChallengeUrl(studyStates[studyPly], E.formatMove(studyMoves[studyPly]));
+      copyText(url, t('studyChallengeShare'));
+      showToast(t('challengeCopiedToast'));
+    });
+    $('clearMistakesBtn').addEventListener('click', () => {
+      armConfirm($('clearMistakesBtn'), 'confirmClear', () => {
+        storageRemove(MISTAKES_KEY);
+        renderStudyList();
+      });
     });
     $('studyTakeoverBtn').addEventListener('click', () => {
       const snap = E.cloneState(studyStates[studyPly]);
       const bk = { item: studyItem, ply: studyPly };
+      const restoreEval = studyGuessOn ? evalBeforeGuess : evalOn;
       humanSide = snap.turn;
       startNewGame(snap, 'solo');
       returnToStudyBackup = bk;
+      evalOn = restoreEval;
+      if (evalOn) runEvaluation();
       renderStatus();
     });
     $('studyShareBtn').addEventListener('click', () => {
@@ -10625,10 +12464,12 @@ if (typeof module !== 'undefined' && module.exports) {
       renderAll();
     });
     $('pvpActiveResignBtn').addEventListener('click', () => {
-      if (pvpSession) pvpSession.send({ t: 'resign', matchId: pvpGuard.getMatchId(), side: pvpMySide });
-      pvpEndedMsg = t('pvpResigned', { side: sideName(pvpMySide) });
-      $('pvpDialog').close();
-      renderAll();
+      armConfirm($('pvpActiveResignBtn'), 'confirmResign', () => {
+        if (pvpSession) pvpSession.send({ t: 'resign', matchId: pvpGuard.getMatchId(), side: pvpMySide });
+        pvpEndedMsg = t('pvpResigned', { side: sideName(pvpMySide) });
+        $('pvpDialog').close();
+        renderAll();
+      });
     });
     $('pvpLeaveBtn').addEventListener('click', () => {
       $('pvpDialog').close();
@@ -10693,6 +12534,8 @@ if (typeof module !== 'undefined' && module.exports) {
       storageRemove(STORAGE_KEY);
       storageRemove(LANG_KEY);
       storageRemove(SOUND_KEY);
+      storageRemove(THEME_KEY);
+      storageRemove(MISTAKES_KEY);
       window.history.go(0);
     });
     $('errorDismissBtn').addEventListener('click', () => {
@@ -10730,6 +12573,27 @@ if (typeof module !== 'undefined' && module.exports) {
 
     if (location.hash && location.hash.length > 1) {
       const hs = new URLSearchParams(location.hash.slice(1));
+      const chTok = hs.get('challenge');
+      if (chTok) {
+        const ch = decodeChallenge(chTok);
+        if (ch) {
+          startStudyItem({
+            id: 'shared-challenge',
+            cat: 'tactics',
+            title: { en: t('studyChallengeTitle'), 'zh-TW': t('studyChallengeTitle'), 'zh-CN': t('studyChallengeTitle') },
+            note: { en: '', 'zh-TW': '', 'zh-CN': '' },
+            fen: E.toFen(ch.state),
+            rules: ch.state.rules,
+            moves: [ch.notation]
+          }, t('studyChallengeTitle'));
+          studyGuessOn = true;
+          challengeHidden = true;
+          $('studyGuessBtn').setAttribute('aria-pressed', 'true');
+          $('studyStatus').textContent = t('studyChallengeLoaded');
+          renderAll();
+          return;
+        }
+      }
       const lv = Number(hs.get('level'));
       if (lv >= 1 && lv <= 6) { level = lv; $('levelSelect').value = String(lv); }
       const fen = hs.get('fen');

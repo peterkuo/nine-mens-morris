@@ -7,7 +7,7 @@ const NmmConfig = {
   shortUrlLabel: 'peterkuo.github.io/nine-mens-morris',
   downloadPrefix: 'nine-mens-morris',
   levels: [1, 2, 3, 4, 5, 6],
-  defaultLevel: 3
+  defaultLevel: 2
 };
 
 if (typeof module !== 'undefined' && module.exports) {
