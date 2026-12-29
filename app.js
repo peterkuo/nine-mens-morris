@@ -1139,7 +1139,8 @@
     if (res.over) return;
     aiBusy = true;
     renderStatus();
-    aiTimer = setTimeout(() => {
+    const timer = aiTimer = setTimeout(() => {
+      if (aiTimer !== timer || mode !== 'solo' || history[viewPly].state !== st || st.turn === humanSide) return;
       aiTimer = null;
       const cur = history[viewPly].state;
       const picked = AI.chooseMove(cur, level, { historyKeys: historyHashKeys(viewPly) });
@@ -1771,6 +1772,7 @@
   }
 
   function startHostRoom(sideChoice) {
+    cancelAi();
     closePvpSession();
     pvpRoomCode = PvP.generateRoomCode();
     pvpMySide = sideChoice === 'rand' ? (Math.random() < 0.5 ? 'w' : 'b') : sideChoice;
@@ -1831,6 +1833,7 @@
   function joinRoomCode(rawCode) {
     const code = PvP.sanitizeRoomCode(rawCode);
     if (code.length < 4) return;
+    cancelAi();
     closePvpSession();
     pvpRoomCode = code;
     $('pvpLobbyStatus').textContent = t('pvpWaiting', { code });

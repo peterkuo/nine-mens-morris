@@ -97,3 +97,7 @@
   - `stability-lint nine-mens-morris`：**0 error(s), 0 warn(s)**。
   - `stability-smoke nine-mens-morris`：**8/8 gates PASS**。
   - 無頭 Edge v2 驗證：手機 `.topbar=44px`、按鈕全 `44px`、`overflow=false`、`overlap=false`、`evalShift=(0,0)px`、6 色票與自訂深色推導正常、桌機棋盤 `578×578`、0 錯誤。
+
+## v005 回歸檢查
+
+切桌時撤銷單人 AI，防止舊局干預新局。R252 檢查局面與控制權，保留正常單人回合。
