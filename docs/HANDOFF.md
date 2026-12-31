@@ -101,3 +101,11 @@
 ## v005 回歸檢查
 
 切桌時撤銷單人 AI，防止舊局干預新局。R252 檢查局面與控制權，保留正常單人回合。
+
+## 2026-12-29 · wave5 NINE-MENS-MORRIS-P2-001、NINE-MENS-MORRIS-P2-002
+
+已修正「同機未確認就回退、猜著狀態仍可看到正解」。Chrome 本機與離線版回測及專案驗證 18 項通過，靜態檢查無新增項目。v006 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v006
+
+已處理 hardware-missing-pagehide、lifecycle-audio、moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 18 項及 strict 通過。沿用本機候選，未提交、未發布。

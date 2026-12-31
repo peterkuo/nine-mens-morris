@@ -78,6 +78,11 @@
   let langPref = 'auto';
   let soundOn = true;
   let audioCtx = null;
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
+    if (!audioCtx || audioCtx.state === 'closed') return;
+    audioCtx.close().catch(() => {});
+    audioCtx = null;
+  });
 
   let mode = 'solo'; // 'solo' | 'local' | 'online' | 'spectate' | 'study' | 'setup'
   let level = CFG.defaultLevel;
@@ -1518,7 +1523,7 @@
     lastEval = null;
     $('studyTitle').textContent = customTitle || C.getTitle(item, lang);
     const note = C.getNote(item, lang);
-    $('studyNote').textContent = note;
+    $('studyNote').textContent = studyGuessOn && studyPly < studyMoves.length ? '' : note;
     $('studyNote').hidden = !note;
     $('studyGuessBtn').setAttribute('aria-pressed', 'false');
     $('studyStatus').textContent = '';
@@ -1540,7 +1545,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'move-chip' + (studyPly === i + 1 ? ' current' : '');
-      btn.textContent = `${i + 1}. ${E.formatMove(studyMoves[i])}`;
+      btn.textContent = `${i + 1}. ${studyGuessOn && i >= studyPly ? '?' : E.formatMove(studyMoves[i])}`;
       btn.addEventListener('click', () => goStudyPly(i + 1));
       box.appendChild(btn);
     }
@@ -1978,7 +1983,7 @@
       $('ioDialog').showModal();
     });
 
-    $('undoBtn').addEventListener('click', () => {
+    function performUndo() {
       if (mode === 'online' && pvpSession) {
         if (pvpUndoPending) return;
         pvpUndoPending = true;
@@ -2002,6 +2007,32 @@
       lastEval = null;
       saveLocal();
       renderAll();
+  }
+  $('undoBtn').addEventListener('click', () => {
+    if (mode !== 'local') return performUndo();
+    if ($('localUndo') || $('undoBtn').disabled) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'localUndo';
+    const question = document.createElement('p');
+    question.textContent = t('pvpReqUndo');
+    dialog.setAttribute('aria-label', question.textContent);
+    dialog.append(question);
+    for (const key of ['pvpDecline', 'pvpAccept']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'small-btn';
+      button.textContent = t(key);
+      button.addEventListener('click', () => {
+        if (!dialog.open) return;
+        dialog.close();
+        dialog.remove();
+        if (key === 'pvpAccept') performUndo();
+      });
+      dialog.append(button);
+    }
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
     });
 
     $('redoBtn').addEventListener('click', () => {
@@ -2254,6 +2285,7 @@
     });
     $('studyGuessBtn').addEventListener('click', () => {
       studyGuessOn = !studyGuessOn;
+      renderStudyMoves();
       $('studyGuessBtn').setAttribute('aria-pressed', studyGuessOn ? 'true' : 'false');
       if (studyGuessOn) {
         evalBeforeGuess = evalOn;

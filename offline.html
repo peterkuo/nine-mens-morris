@@ -1467,6 +1467,70 @@ footer a { color: var(--accent); }
   }
 }
 
+/* Desktop 2-column R107 full-bleed board layout */
+@media (min-width: 861px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  main.layout {
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(304px, 340px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 8px 16px;
+    align-items: stretch;
+  }
+  .workspace { display: contents; }
+  .board-col {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .hand-tray {
+    width: 100%;
+    max-width: min(100%, calc(100dvh - 110px));
+    flex: 0 0 auto;
+  }
+  .board-frame, .board-wrap {
+    width: auto;
+    height: 100%;
+    max-width: min(100%, calc(100dvh - 110px));
+    max-height: calc(100dvh - 110px);
+    aspect-ratio: 1 / 1;
+  }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .top-controls { width: 100%; }
+  #levelSelect { flex: 1 1 auto; min-width: 0; }
+  .status-bar { grid-column: 2; grid-row: 2; }
+  .workspace > :not(.board-col):not(.status-bar) {
+    grid-column: 2;
+    grid-row: 3;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -1765,7 +1829,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
       <p class="other-apps">
-        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View more apps by TaiOne ↗</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View more apps by TaiOne ↗</a>
       </p>
     </footer>
   </dialog>
@@ -2082,7 +2146,7 @@ SOFTWARE.</pre></details>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v005';
+const RELEASE = 'v006';
 </script>
 <script>
 'use strict';
@@ -10055,6 +10119,11 @@ if (typeof module !== 'undefined' && module.exports) {
   let langPref = 'auto';
   let soundOn = true;
   let audioCtx = null;
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
+    if (!audioCtx || audioCtx.state === 'closed') return;
+    audioCtx.close().catch(() => {});
+    audioCtx = null;
+  });
 
   let mode = 'solo'; // 'solo' | 'local' | 'online' | 'spectate' | 'study' | 'setup'
   let level = CFG.defaultLevel;
@@ -11495,7 +11564,7 @@ if (typeof module !== 'undefined' && module.exports) {
     lastEval = null;
     $('studyTitle').textContent = customTitle || C.getTitle(item, lang);
     const note = C.getNote(item, lang);
-    $('studyNote').textContent = note;
+    $('studyNote').textContent = studyGuessOn && studyPly < studyMoves.length ? '' : note;
     $('studyNote').hidden = !note;
     $('studyGuessBtn').setAttribute('aria-pressed', 'false');
     $('studyStatus').textContent = '';
@@ -11517,7 +11586,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'move-chip' + (studyPly === i + 1 ? ' current' : '');
-      btn.textContent = `${i + 1}. ${E.formatMove(studyMoves[i])}`;
+      btn.textContent = `${i + 1}. ${studyGuessOn && i >= studyPly ? '?' : E.formatMove(studyMoves[i])}`;
       btn.addEventListener('click', () => goStudyPly(i + 1));
       box.appendChild(btn);
     }
@@ -11955,7 +12024,7 @@ if (typeof module !== 'undefined' && module.exports) {
       $('ioDialog').showModal();
     });
 
-    $('undoBtn').addEventListener('click', () => {
+    function performUndo() {
       if (mode === 'online' && pvpSession) {
         if (pvpUndoPending) return;
         pvpUndoPending = true;
@@ -11979,6 +12048,32 @@ if (typeof module !== 'undefined' && module.exports) {
       lastEval = null;
       saveLocal();
       renderAll();
+  }
+  $('undoBtn').addEventListener('click', () => {
+    if (mode !== 'local') return performUndo();
+    if ($('localUndo') || $('undoBtn').disabled) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'localUndo';
+    const question = document.createElement('p');
+    question.textContent = t('pvpReqUndo');
+    dialog.setAttribute('aria-label', question.textContent);
+    dialog.append(question);
+    for (const key of ['pvpDecline', 'pvpAccept']) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'small-btn';
+      button.textContent = t(key);
+      button.addEventListener('click', () => {
+        if (!dialog.open) return;
+        dialog.close();
+        dialog.remove();
+        if (key === 'pvpAccept') performUndo();
+      });
+      dialog.append(button);
+    }
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
     });
 
     $('redoBtn').addEventListener('click', () => {
@@ -12231,6 +12326,7 @@ if (typeof module !== 'undefined' && module.exports) {
     });
     $('studyGuessBtn').addEventListener('click', () => {
       studyGuessOn = !studyGuessOn;
+      renderStudyMoves();
       $('studyGuessBtn').setAttribute('aria-pressed', studyGuessOn ? 'true' : 'false');
       if (studyGuessOn) {
         evalBeforeGuess = evalOn;
