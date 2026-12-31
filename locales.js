@@ -252,7 +252,8 @@ const messages = {
     "confirmResign": "Tap again to resign",
     "confirmClear": "Tap again to clear board",
     "confirmRuleReset": "Tap again to restart with new rule",
-    "challengeCopiedToast": "Challenge link copied!"
+    "challengeCopiedToast": "Challenge link copied!",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -505,7 +506,8 @@ const messages = {
     "confirmResign": "再按一次確認認輸",
     "confirmClear": "再按一次確認清空",
     "confirmRuleReset": "再按一次以新規則重開",
-    "challengeCopiedToast": "已複製挑戰題連結（不破梗）！"
+    "challengeCopiedToast": "已複製挑戰題連結（不破梗）！",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -758,7 +760,8 @@ const messages = {
     "confirmResign": "再按一次确认认输",
     "confirmClear": "再按一次确认清空",
     "confirmRuleReset": "再按一次以新规则重开",
-    "challengeCopiedToast": "已复制挑战题链接（不剧透）！"
+    "challengeCopiedToast": "已复制挑战题链接（不剧透）！",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "name": "日本語",
@@ -1011,7 +1014,8 @@ const messages = {
     "confirmResign": "もう一度押して投了",
     "confirmClear": "もう一度押して消去",
     "confirmRuleReset": "もう一度押してルール変更・再開",
-    "challengeCopiedToast": "問題リンクをコピーしました！"
+    "challengeCopiedToast": "問題リンクをコピーしました！",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "name": "한국어",
@@ -1264,7 +1268,8 @@ const messages = {
     "confirmResign": "한 번 더 눌러 기권",
     "confirmClear": "한 번 더 눌러 초기화",
     "confirmRuleReset": "한 번 더 눌러 규칙 변경 후 재시작",
-    "challengeCopiedToast": "문제 링크가 복사되었습니다!"
+    "challengeCopiedToast": "문제 링크가 복사되었습니다!",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "name": "Español",
@@ -1517,7 +1522,8 @@ const messages = {
     "confirmResign": "Toca de nuevo para rendirte",
     "confirmClear": "Toca de nuevo para limpiar",
     "confirmRuleReset": "Toca de nuevo para reiniciar con la regla",
-    "challengeCopiedToast": "¡Enlace de reto copiado!"
+    "challengeCopiedToast": "¡Enlace de reto copiado!",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "name": "Português",
@@ -1770,7 +1776,8 @@ const messages = {
     "confirmResign": "Toque novamente para desistir",
     "confirmClear": "Toque novamente para limpar",
     "confirmRuleReset": "Toque novamente para reiniciar com nova regra",
-    "challengeCopiedToast": "Link do desafio copiado!"
+    "challengeCopiedToast": "Link do desafio copiado!",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "name": "Français",
@@ -2023,7 +2030,8 @@ const messages = {
     "confirmResign": "Appuyez encore pour abandonner",
     "confirmClear": "Appuyez encore pour effacer",
     "confirmRuleReset": "Appuyez encore pour redémarrer",
-    "challengeCopiedToast": "Lien du défi copié !"
+    "challengeCopiedToast": "Lien du défi copié !",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "name": "Deutsch",
@@ -2276,7 +2284,8 @@ const messages = {
     "confirmResign": "Erneut tippen zum Aufgeben",
     "confirmClear": "Erneut tippen zum Leeren",
     "confirmRuleReset": "Erneut tippen für Neustart",
-    "challengeCopiedToast": "Aufgabenlink kopiert!"
+    "challengeCopiedToast": "Aufgabenlink kopiert!",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "name": "Italiano",
@@ -2529,7 +2538,8 @@ const messages = {
     "confirmResign": "Tocca ancora per arrenderti",
     "confirmClear": "Tocca ancora per pulire",
     "confirmRuleReset": "Tocca ancora per riavviare",
-    "challengeCopiedToast": "Link sfida copiato!"
+    "challengeCopiedToast": "Link sfida copiato!",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "name": "Русский",
@@ -2782,7 +2792,8 @@ const messages = {
     "confirmResign": "Нажмите ещё раз для сдачи",
     "confirmClear": "Нажмите ещё раз для очистки",
     "confirmRuleReset": "Нажмите ещё раз для перезапуска",
-    "challengeCopiedToast": "Ссылка на задачу скопирована!"
+    "challengeCopiedToast": "Ссылка на задачу скопирована!",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "name": "Türkçe",
@@ -3035,7 +3046,8 @@ const messages = {
     "confirmResign": "Teslim için tekrar dokun",
     "confirmClear": "Temizlemek için tekrar dokun",
     "confirmRuleReset": "Yeni kuralla başlatmak için tekrar dokun",
-    "challengeCopiedToast": "Soru bağlantısı kopyalandı!"
+    "challengeCopiedToast": "Soru bağlantısı kopyalandı!",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "name": "العربية",
@@ -3288,7 +3300,8 @@ const messages = {
     "confirmResign": "اضغط مجدداً للاستسلام",
     "confirmClear": "اضغط مجدداً للمسح",
     "confirmRuleReset": "اضغط مجدداً لإعادة البدء بالقاعدة الجديدة",
-    "challengeCopiedToast": "تم نسخ رابط التحدي!"
+    "challengeCopiedToast": "تم نسخ رابط التحدي!",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3541,7 +3554,8 @@ const messages = {
     "confirmResign": "हार मानने के लिए फिर टैप करें",
     "confirmClear": "साफ़ करने के लिए फिर टैप करें",
     "confirmRuleReset": "नए नियम से शुरू करने के लिए फिर टैप करें",
-    "challengeCopiedToast": "चुनौती लिंक कॉपी हो गया!"
+    "challengeCopiedToast": "चुनौती लिंक कॉपी हो गया!",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "name": "বাংলা",
@@ -3794,7 +3808,8 @@ const messages = {
     "confirmResign": "ছেড়ে দিতে আবার ট্যাপ করুন",
     "confirmClear": "মুছতে আবার ট্যাপ করুন",
     "confirmRuleReset": "নতুন নিয়মে শুরু করতে আবার ট্যাপ করুন",
-    "challengeCopiedToast": "চ্যালেঞ্জ লিংক কপি হয়েছে!"
+    "challengeCopiedToast": "চ্যালেঞ্জ লিংক কপি হয়েছে!",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -4047,7 +4062,8 @@ const messages = {
     "confirmResign": "Ketuk lagi untuk menyerah",
     "confirmClear": "Ketuk lagi untuk bersihkan",
     "confirmRuleReset": "Ketuk lagi untuk mulai ulang",
-    "challengeCopiedToast": "Tautan tantangan disalin!"
+    "challengeCopiedToast": "Tautan tantangan disalin!",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -4300,7 +4316,8 @@ const messages = {
     "confirmResign": "Chạm lần nữa để chịu thua",
     "confirmClear": "Chạm lần nữa để xóa bàn",
     "confirmRuleReset": "Chạm lần nữa để chơi lại",
-    "challengeCopiedToast": "Đã sao chép liên kết thử thách!"
+    "challengeCopiedToast": "Đã sao chép liên kết thử thách!",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "name": "ไทย",
@@ -4553,7 +4570,8 @@ const messages = {
     "confirmResign": "แตะอีกครั้งเพื่อยอมแพ้",
     "confirmClear": "แตะอีกครั้งเพื่อล้างกระดาน",
     "confirmRuleReset": "แตะอีกครั้งเพื่อเริ่มด้วยกติกาใหม่",
-    "challengeCopiedToast": "คัดลอกลิงก์โจทย์แล้ว!"
+    "challengeCopiedToast": "คัดลอกลิงก์โจทย์แล้ว!",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
